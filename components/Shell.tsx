@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ChevronRight, Info, Layers, Menu, X } from "lucide-react";
+import { Check, Info, Languages, Layers, Menu, X } from "lucide-react";
+import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, hasLocale, switchLocalePath } from "@/lib/i18n";
 import { moduleStats, overallStats, streak, useProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
-import { ProgressBar, ThemeToggle, cx, iconButton } from "./ui";
+import { useI18n } from "./I18nProvider";
+import { DisclosureChevron, ForwardChevron, ProgressBar, ThemeToggle, cx, iconButton } from "./ui";
 
 export type Crumb = { label: string; href?: string };
 
@@ -29,6 +31,7 @@ export function Shell({
   rail?: ReactNode;
   children: ReactNode;
 }) {
+  const { m } = useI18n();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -48,17 +51,17 @@ export function Shell({
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur-md sm:px-6">
           <button
             type="button"
-            className={cx(iconButton, "-ml-2 lg:hidden")}
+            className={cx(iconButton, "-ms-2 lg:hidden")}
             onClick={() => setOpen(true)}
-            aria-label="Open navigation"
+            aria-label={m.shell.openNav}
             aria-expanded={open}
           >
             <Menu className="size-[18px]" />
           </button>
-          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px] text-subtle">
+          <nav aria-label={m.shell.breadcrumb} className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px] text-subtle">
             {crumbs.map((c, i) => (
               <span key={i} className={cx("flex min-w-0 items-center gap-1.5", i < crumbs.length - 2 && "max-sm:hidden")}>
-                {i > 0 && <ChevronRight className="size-3.5 flex-none text-line-strong" />}
+                {i > 0 && <ForwardChevron className="size-3.5 flex-none text-line-strong" />}
                 {c.href ? (
                   <Link href={c.href} className="truncate text-muted hover:text-fg">
                     {c.label}
@@ -73,6 +76,7 @@ export function Shell({
           </nav>
           <div className="flex items-center gap-2">
             {actions}
+            <LanguageSwitcher />
             <ThemeToggle />
           </div>
           {topProgress !== undefined && (
@@ -86,9 +90,11 @@ export function Shell({
           <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-[13.5px] sm:mx-6">
             <Info className="mt-0.5 size-4 flex-none text-warn" />
             <span>
-              <strong className="font-semibold">AI feedback is off.</strong> Add a free Gemini key to{" "}
-              <code className="font-mono text-[12.5px]">.env.local</code> to get scored feedback. You&apos;ll still see
-              the reference answers.
+              <strong className="font-semibold">{m.shell.aiOffTitle}</strong> {m.shell.aiOffBefore}{" "}
+              <code className="font-mono text-[12.5px]" dir="ltr">
+                .env.local
+              </code>{" "}
+              {m.shell.aiOffAfter}
             </span>
           </div>
         )}
@@ -109,7 +115,39 @@ export function Shell({
   );
 }
 
+function LanguageSwitcher() {
+  const { m, locale } = useI18n();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const onChange = (next: string) => {
+    if (!hasLocale(next) || next === locale) return;
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    router.push(switchLocalePath(pathname, next) + window.location.hash);
+  };
+
+  return (
+    <label className="relative inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted transition hover:bg-surface-2 hover:text-fg">
+      <Languages className="size-[18px]" aria-hidden />
+      <span className="max-sm:hidden">{LOCALE_NAMES[locale]}</span>
+      <select
+        value={locale}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={m.shell.language}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      >
+        {LOCALES.map((l) => (
+          <option key={l} value={l} lang={l}>
+            {LOCALE_NAMES[l]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onClose: () => void }) {
+  const { m, plural, href, dir } = useI18n();
   const progress = useProgress();
   const pathname = usePathname();
   const overall = overallStats(progress, nav);
@@ -127,42 +165,42 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
       />
       <aside
         className={cx(
-          "fixed inset-y-0 left-0 z-50 flex w-[min(284px,86vw)] flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-3 pt-4 pb-6 transition-transform duration-300",
+          "fixed inset-y-0 start-0 z-50 flex w-[min(284px,86vw)] flex-col gap-5 overflow-y-auto border-e border-line bg-surface px-3 pt-4 pb-6 transition-transform duration-300",
           "lg:sticky lg:top-0 lg:z-0 lg:h-screen lg:w-auto lg:translate-x-0",
-          open ? "translate-x-0 shadow-2xl" : "-translate-x-full",
+          open ? "translate-x-0 shadow-2xl" : dir === "rtl" ? "translate-x-full" : "-translate-x-full",
         )}
-        aria-label="Course navigation"
+        aria-label={m.shell.courseNav}
       >
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-1">
+          <Link href={href("/")} className="flex items-center gap-2.5 rounded-lg px-2 py-1">
             <span className="grid size-8 place-items-center rounded-lg bg-accent text-on-accent">
               <Layers className="size-[18px]" strokeWidth={2.4} />
             </span>
             <span className="leading-tight">
-              <strong className="block text-sm font-semibold">DDIA Interactive</strong>
-              <small className="text-xs text-subtle">Learn by doing</small>
+              <strong className="block text-sm font-semibold">{m.shell.brand}</strong>
+              <small className="text-xs text-subtle">{m.shell.tagline}</small>
             </span>
           </Link>
-          <button type="button" className={cx(iconButton, "lg:hidden")} onClick={onClose} aria-label="Close navigation">
+          <button type="button" className={cx(iconButton, "lg:hidden")} onClick={onClose} aria-label={m.shell.closeNav}>
             <X className="size-[18px]" />
           </button>
         </div>
 
         <div className="rounded-xl border border-line bg-surface-2 p-3">
           <div className="mb-2 flex justify-between text-[13px] text-muted">
-            <span>Course progress</span>
+            <span>{m.shell.courseProgress}</span>
             <strong className="font-semibold text-fg tabular-nums">{progress ? `${overall.pct}%` : "–"}</strong>
           </div>
-          <ProgressBar pct={overall.pct} label="Course progress" />
+          <ProgressBar pct={overall.pct} label={m.shell.courseProgress} />
           <div className="mt-2.5 flex justify-between text-xs text-subtle">
             <span>
-              <strong className="font-semibold text-fg">{overall.answered}</strong> answered
+              <strong className="font-semibold text-fg">{overall.answered}</strong> {m.shell.answered}
             </span>
             <span>
-              <strong className="font-semibold text-fg">{overall.completedModules}</strong> modules
+              <strong className="font-semibold text-fg">{overall.completedModules}</strong> {m.shell.modules}
             </span>
             <span>
-              <strong className="font-semibold text-fg">{days}</strong> day streak
+              <strong className="font-semibold text-fg">{days}</strong> {plural(m.shell.dayStreak, days)}
             </span>
           </div>
         </div>
@@ -170,32 +208,36 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
         <nav className="flex flex-col gap-0.5">
           {nav.map((chapter) =>
             chapter.active ? (
-              <details key={chapter.id} open={pathname.includes(chapter.id) || pathname === "/"} className="group">
+              <details
+                key={chapter.id}
+                open={pathname.includes(chapter.id) || pathname === href("/")}
+                className="group"
+              >
                 <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg p-2 text-[13.5px] font-semibold hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
                   <span className="grid size-[22px] flex-none place-items-center rounded-md bg-accent-soft text-[11px] text-accent-ink">
                     {chapter.number}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
-                  <ChevronRight className="size-3.5 text-subtle transition-transform group-open:rotate-90" />
+                  <DisclosureChevron className="size-3.5 text-subtle" />
                 </summary>
                 <Link
-                  href={`/chapter/${chapter.id}`}
+                  href={href(`/chapter/${chapter.id}`)}
                   className={cx(
-                    "mt-0.5 ml-8 block rounded-lg px-2 py-1.5 text-[13px] hover:bg-surface-2 hover:text-fg",
-                    pathname === `/chapter/${chapter.id}` ? "font-medium text-fg" : "text-muted",
+                    "mt-0.5 ms-8 block rounded-lg px-2 py-1.5 text-[13px] hover:bg-surface-2 hover:text-fg",
+                    pathname === href(`/chapter/${chapter.id}`) ? "font-medium text-fg" : "text-muted",
                   )}
                 >
-                  Chapter overview
+                  {m.shell.chapterOverview}
                 </Link>
-                <ol className="mb-2 ml-5 border-l border-line pl-3">
-                  {chapter.modules.map((m) => {
-                    const href = `/chapter/${chapter.id}/module/${m.id}`;
-                    const current = pathname === href;
-                    const s = moduleStats(progress, m);
+                <ol className="mb-2 ms-5 border-s border-line ps-3">
+                  {chapter.modules.map((mod) => {
+                    const target = href(`/chapter/${chapter.id}/module/${mod.id}`);
+                    const current = pathname === target;
+                    const s = moduleStats(progress, mod);
                     return (
-                      <li key={m.id}>
+                      <li key={mod.id}>
                         <Link
-                          href={href}
+                          href={target}
                           aria-current={current ? "page" : undefined}
                           className={cx(
                             "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] leading-snug transition",
@@ -212,9 +254,9 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
                                   : "border-line-strong text-subtle",
                             )}
                           >
-                            {s.complete ? <Check className="size-2.5" strokeWidth={4} /> : m.position}
+                            {s.complete ? <Check className="size-2.5" strokeWidth={4} /> : mod.position}
                           </span>
-                          <span className="min-w-0 flex-1">{m.title.replace(/^Module \d+:\s*/, "")}</span>
+                          <span className="min-w-0 flex-1">{mod.title}</span>
                           {!s.complete && s.answered > 0 && (
                             <span className="text-[11px] text-subtle tabular-nums">
                               {s.answered}/{s.total}
@@ -232,7 +274,7 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
                   {chapter.number}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
-                <span className="text-[11px]">Soon</span>
+                <span className="text-[11px]">{m.shell.soon}</span>
               </div>
             ),
           )}

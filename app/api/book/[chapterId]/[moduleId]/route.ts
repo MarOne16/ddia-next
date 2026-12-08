@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import { PDFDocument } from "pdf-lib";
 import { bookPdfPath, getModule } from "@/lib/content";
+import { DEFAULT_LOCALE } from "@/lib/i18n";
 
 // Serves only the pages a module references, from the PDF at BOOK_PDF_PATH on this machine.
 let source: { path: string; doc: PDFDocument } | null = null;
@@ -9,7 +10,7 @@ const excerpts = new Map<string, Uint8Array>();
 export async function GET(_req: Request, ctx: { params: Promise<{ chapterId: string; moduleId: string }> }) {
   const { chapterId, moduleId } = await ctx.params;
   const pdfPath = bookPdfPath();
-  const pages = getModule(chapterId, moduleId)?.pdfPages;
+  const pages = getModule(DEFAULT_LOCALE, chapterId, moduleId)?.pdfPages;
   if (!pdfPath || !pages) return new Response("Not found", { status: 404 });
 
   const key = `${chapterId}/${moduleId}/${pages.label}`;

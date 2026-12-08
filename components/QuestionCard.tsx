@@ -3,10 +3,11 @@
 import { useMemo, useRef, useState } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import { ChevronRight, Lock, RotateCcw } from "lucide-react";
+import { Lock, RotateCcw } from "lucide-react";
 import { answerKey, saveAnswer, type SavedAnswer } from "@/lib/progress";
 import type { GradeResult } from "@/lib/types";
-import { Button, Tag, cx } from "./ui";
+import { useI18n } from "./I18nProvider";
+import { Button, DisclosureChevron, Tag, cx } from "./ui";
 
 const MIN = 50;
 
@@ -37,6 +38,8 @@ export function QuestionCard({
   locked: boolean;
   onError: (message: string) => void;
 }) {
+  const { m, t, locale } = useI18n();
+  const q = m.question;
   const [draft, setDraft] = useState(saved?.answer ?? "");
   const [editing, setEditing] = useState(!saved);
   const [pending, setPending] = useState(false);
@@ -46,7 +49,7 @@ export function QuestionCard({
   if (locked) {
     return (
       <div className="my-6 flex min-h-20 items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-surface-2 px-4 text-[13px] font-medium text-muted">
-        <Lock className="size-3.5" /> Question {number} unlocks after the previous one
+        <Lock className="size-3.5" /> {t(q.locked, { n: number })}
       </div>
     );
   }
@@ -58,10 +61,10 @@ export function QuestionCard({
       const res = await fetch("/api/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chapterId, moduleId, questionId: id, answer: draft.trim() }),
+        body: JSON.stringify({ chapterId, moduleId, questionId: id, answer: draft.trim(), lang: locale }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Couldn't submit your answer.");
+      if (!res.ok) throw new Error(data.error || q.submitFailed);
       saveAnswer(answerKey(chapterId, moduleId, id), {
         ...(data as GradeResult),
         answer: draft.trim(),
@@ -70,7 +73,7 @@ export function QuestionCard({
       setEditing(false);
       requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Network error. Please try again.");
+      onError(err instanceof Error && err.message ? err.message : q.networkError);
     } finally {
       setPending(false);
     }
@@ -91,9 +94,9 @@ export function QuestionCard({
           id={`${id}-label`}
           className={cx("text-xs font-semibold tracking-wider uppercase", saved ? "text-subtle" : "text-accent")}
         >
-          {kicker} · Question {number}
+          {kicker} · {t(q.label, { n: number })}
         </span>
-        {saved ? <Tag tone="success">Answered</Tag> : <Tag>Open</Tag>}
+        {saved ? <Tag tone="success">{q.answered}</Tag> : <Tag>{q.open}</Tag>}
       </div>
 
       <div className="md mb-4 text-[15.5px]" dangerouslySetInnerHTML={{ __html: promptHtml }} />
@@ -101,7 +104,7 @@ export function QuestionCard({
       {editing ? (
         <>
           <label className="block">
-            <span className="sr-only">Your answer</span>
+            <span className="sr-only">{q.yourAnswer}</span>
             <textarea
               value={draft}
               onChange={(e) => {
@@ -117,7 +120,8 @@ export function QuestionCard({
               }}
               disabled={pending}
               rows={6}
-              placeholder="Explain your reasoning… (at least 50 characters)"
+              dir="auto"
+              placeholder={t(q.placeholder, { min: MIN })}
               className="block min-h-[140px] w-full resize-y rounded-xl border border-line bg-bg px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-subtle focus:border-accent focus:ring-4 focus:ring-accent-soft focus:outline-none disabled:opacity-70"
             />
           </label>
@@ -128,35 +132,35 @@ export function QuestionCard({
                 style={{ width: `${Math.min(100, (length / MIN) * 100)}%` }}
               />
             </div>
-            <span className="text-xs text-subtle tabular-nums">{length < MIN ? `${length}/${MIN}` : `${length} chars`}</span>
+            <span className="text-xs text-subtle tabular-nums">{length < MIN ? `${length}/${MIN}` : t(q.chars, { n: length })}</span>
           </div>
           <div className="mt-3.5 flex items-center justify-end gap-3">
             <span className="text-xs text-subtle max-sm:hidden">
               <Kbd>⌘</Kbd>
-              <Kbd>Enter</Kbd> to submit
+              <Kbd>Enter</Kbd> {q.toSubmit}
             </span>
             {saved && (
               <Button variant="ghost" onClick={() => (setEditing(false), setDraft(saved.answer))} disabled={pending}>
-                Cancel
+                {q.cancel}
               </Button>
             )}
             <Button onClick={submit} disabled={length < MIN || pending} className="max-sm:w-full">
               {pending ? (
                 <>
                   <span className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" />
-                  Evaluating…
+                  {q.evaluating}
                 </>
               ) : saved ? (
-                "Resubmit"
+                q.resubmit
               ) : (
-                "Submit answer"
+                q.submit
               )}
             </Button>
           </div>
         </>
       ) : (
         saved && (
-          <div className="rounded-xl bg-surface-2 px-3.5 py-3 text-[14.5px] whitespace-pre-wrap text-muted">
+          <div dir="auto" className="rounded-xl bg-surface-2 px-3.5 py-3 text-[14.5px] whitespace-pre-wrap text-muted">
             {saved.answer}
           </div>
         )
@@ -169,7 +173,7 @@ export function QuestionCard({
             <span className="skeleton h-2.5 rounded-full" />
             <span className="skeleton h-2.5 w-3/5 rounded-full" />
           </span>
-          <span className="sr-only">Evaluating your answer…</span>
+          <span className="sr-only">{q.evaluatingSr}</span>
         </div>
       )}
 
@@ -177,19 +181,19 @@ export function QuestionCard({
         <div ref={feedbackRef} className="animate-rise mt-5 border-t border-line pt-5">
           <div className="mb-3.5 flex items-center gap-3.5">
             {saved.score ? (
-              <ScoreRing score={saved.score} />
+              <ScoreRing score={saved.score} label={t(q.scoreAria, { score: saved.score })} />
             ) : (
               <span className="inline-flex h-6 items-center rounded-full bg-surface-2 px-2.5 text-xs font-semibold text-muted">
-                Reference
+                {q.reference}
               </span>
             )}
             <div className="min-w-0 flex-1">
-              {saved.score && <p className="text-sm font-semibold">{scoreLabel(saved.score)}</p>}
+              {saved.score && <p className="text-sm font-semibold">{q.scoreLabels[saved.score]}</p>}
               {saved.warning && <p className="text-[13px] text-warn">{saved.warning}</p>}
             </div>
             {!editing && (
               <Button variant="subtle" size="sm" onClick={() => setEditing(true)}>
-                <RotateCcw className="size-3.5" /> Revise
+                <RotateCcw className="size-3.5" /> {q.revise}
               </Button>
             )}
           </div>
@@ -198,15 +202,15 @@ export function QuestionCard({
 
           {!saved.fallbackUsed && (
             <div className="mb-3.5 grid gap-3 sm:grid-cols-2">
-              <FeedbackList title="Strengths" items={saved.strengths} tone="success" />
-              <FeedbackList title="To improve" items={saved.keyMissing} tone="warn" />
+              <FeedbackList title={q.strengths} items={saved.strengths} tone="success" empty={q.nothing} />
+              <FeedbackList title={q.toImprove} items={saved.keyMissing} tone="warn" empty={q.nothing} />
             </div>
           )}
 
           <details className="group rounded-xl border border-line bg-bg" open={saved.fallbackUsed}>
             <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-              <ChevronRight className="size-4 text-subtle transition-transform group-open:rotate-90" />
-              Reference answer
+              <DisclosureChevron className="size-4 text-subtle" />
+              {q.referenceAnswer}
             </summary>
             <Markdown text={saved.correctAnswer} className="px-4 pb-4" />
           </details>
@@ -216,15 +220,11 @@ export function QuestionCard({
   );
 }
 
-function scoreLabel(score: number) {
-  return ["", "Off track", "Some understanding", "On the right track", "Good answer", "Excellent"][score];
-}
-
-function ScoreRing({ score }: { score: number }) {
+function ScoreRing({ score, label }: { score: number; label: string }) {
   const c = 2 * Math.PI * 30;
   const color = score >= 4 ? "var(--success)" : score === 3 ? "var(--warn)" : "var(--danger)";
   return (
-    <div className="relative size-14 flex-none" aria-label={`Score ${score} out of 5`}>
+    <div className="relative size-14 flex-none" aria-label={label}>
       <svg viewBox="0 0 72 72" className="size-full -rotate-90">
         <circle cx="36" cy="36" r="30" fill="none" strokeWidth="6" stroke="var(--surface-3)" />
         <circle
@@ -244,7 +244,17 @@ function ScoreRing({ score }: { score: number }) {
   );
 }
 
-function FeedbackList({ title, items, tone }: { title: string; items: string[]; tone: "success" | "warn" }) {
+function FeedbackList({
+  title,
+  items,
+  tone,
+  empty,
+}: {
+  title: string;
+  items: string[];
+  tone: "success" | "warn";
+  empty: string;
+}) {
   return (
     <div className={cx("rounded-xl px-4 py-3.5", tone === "success" ? "bg-success-soft" : "bg-warn-soft")}>
       <h4
@@ -256,13 +266,13 @@ function FeedbackList({ title, items, tone }: { title: string; items: string[]; 
         {title}
       </h4>
       {items.length ? (
-        <ul className="list-disc space-y-1 pl-4 text-sm leading-snug">
+        <ul className="list-disc space-y-1 ps-4 text-sm leading-snug">
           {items.map((item, i) => (
             <li key={i}>{item}</li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-subtle italic">Nothing to add.</p>
+        <p className="text-sm text-subtle italic">{empty}</p>
       )}
     </div>
   );

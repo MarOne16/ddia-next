@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Lock, X } from "lucide-react";
+import { BookOpen, Check, Lock, X } from "lucide-react";
 import { answerKey, moduleStats, useProgress } from "@/lib/progress";
 import type { ChapterNav, ModuleDetail, SectionStyle } from "@/lib/types";
+import { useI18n } from "./I18nProvider";
 import { QuestionCard } from "./QuestionCard";
 import { Shell } from "./Shell";
-import { ButtonLink, Tag, cx, iconButton } from "./ui";
+import { BackArrow, ButtonLink, ForwardArrow, Tag, cx, iconButton } from "./ui";
 
 const dot: Record<SectionStyle, string> = {
   objective: "bg-accent",
@@ -45,6 +46,7 @@ export function ModuleView({
   module: ModuleDetail;
   bookAvailable: boolean;
 }) {
+  const { m, t, plural, href, dir } = useI18n();
   const progress = useProgress();
   const stats = moduleStats(progress, module);
   const [toast, setToast] = useState<{ text: string; tone: "error" | "success" } | null>(null);
@@ -57,14 +59,14 @@ export function ModuleView({
   useEffect(() => {
     if (!progress) return;
     if (wasComplete.current === false && stats.complete) {
-      setToast({ text: "Module complete. Nice work!", tone: "success" });
+      setToast({ text: m.module.completeToast, tone: "success" });
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         confetti({ particleCount: 120, spread: 75, origin: { y: 0.7 }, colors: ["#4f46e5", "#818cf8", "#10b981", "#f59e0b"] });
       }
       setTimeout(() => completionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 500);
     }
     wasComplete.current = stats.complete;
-  }, [progress, stats.complete]);
+  }, [progress, stats.complete, m]);
 
   useEffect(() => {
     if (!toast) return;
@@ -89,7 +91,7 @@ export function ModuleView({
 
   // Walk the parts in order: everything after the first unanswered question is locked.
   let gateOpen = true;
-  const base = `/chapter/${module.chapterId}`;
+  const base = href(`/chapter/${module.chapterId}`);
   const prevHref = module.prevId ? `${base}/module/${module.prevId}` : base;
   const nextHref = module.nextId ? `${base}/module/${module.nextId}` : null;
 
@@ -98,9 +100,9 @@ export function ModuleView({
       nav={nav}
       aiConfigured={aiConfigured}
       crumbs={[
-        { label: "Home", href: "/" },
+        { label: m.common.home, href: href("/") },
         { label: chapterTitle, href: base },
-        { label: `Module ${module.position}` },
+        { label: t(m.common.moduleN, { n: module.position }) },
       ]}
       topProgress={stats.pct}
       actions={
@@ -111,25 +113,25 @@ export function ModuleView({
             className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium hover:bg-surface-2"
           >
             <BookOpen className="size-4" />
-            <span className="max-sm:hidden">Book p. {module.pdfPages.label}</span>
+            <span className="max-sm:hidden">{t(m.module.bookPages, { pages: module.pdfPages.label })}</span>
           </button>
         ) : null
       }
-      rail={<Toc items={module.toc} />}
+      rail={<Toc items={module.toc} title={m.module.onThisPage} />}
     >
       <header className="mb-9">
         <p className="mb-3 text-xs font-semibold tracking-wider text-accent uppercase">
-          Module {module.position} of {moduleCount}
+          {t(m.module.moduleOf, { n: module.position, total: moduleCount })}
         </p>
         <h1 className="mb-4 text-3xl font-bold tracking-tight text-balance sm:text-[36px] sm:leading-tight">
-          {module.title.replace(/^Module \d+:\s*/, "")}
+          {module.title}
         </h1>
         <div className="flex flex-wrap gap-2">
           <Tag tone="accent">
-            {progress ? stats.answered : "–"}/{stats.total} answered
+            {t(m.module.answered, { answered: progress ? stats.answered : "–", total: stats.total })}
           </Tag>
-          {module.estimatedMinutes && <Tag>{module.estimatedMinutes}</Tag>}
-          {stats.avgScore !== null && <Tag tone="success">Avg score {stats.avgScore}/5</Tag>}
+          {module.estimatedMinutes && <Tag>{t(m.common.minutes, { n: module.estimatedMinutes })}</Tag>}
+          {stats.avgScore !== null && <Tag tone="success">{t(m.module.avgScore, { score: stats.avgScore })}</Tag>}
         </div>
       </header>
 
@@ -163,7 +165,7 @@ export function ModuleView({
                       {locked && (
                         <div className="absolute inset-0 grid place-items-center">
                           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-[13px] font-medium text-muted shadow-md">
-                            <Lock className="size-3.5" /> Answer the question above to unlock
+                            <Lock className="size-3.5" /> {m.module.unlock}
                           </span>
                         </div>
                       )}
@@ -180,7 +182,7 @@ export function ModuleView({
                     id={part.id}
                     number={part.number}
                     promptHtml={part.promptHtml}
-                    kicker={section.style === "quiz" || section.style === "assessment" ? "Checkpoint" : "Your turn"}
+                    kicker={section.style === "quiz" || section.style === "assessment" ? m.module.checkpoint : m.module.yourTurn}
                     saved={saved}
                     locked={locked}
                     onError={(text) => setToast({ text, tone: "error" })}
@@ -198,27 +200,28 @@ export function ModuleView({
               <span className="mb-3.5 inline-grid size-12 place-items-center rounded-full bg-success text-white">
                 <Check className="size-6" strokeWidth={3} />
               </span>
-              <h2 className="mb-1.5 text-[22px] font-semibold">Module complete</h2>
+              <h2 className="mb-1.5 text-[22px] font-semibold">{m.module.completeTitle}</h2>
               <p className="mb-5 text-muted">
-                You answered all {stats.total} prompts
-                {stats.avgScore !== null && ` with an average score of ${stats.avgScore}/5`}.
+                {plural(m.module.completeBody, stats.total)}
+                {stats.avgScore !== null && ` ${t(m.module.completeAvg, { score: stats.avgScore })}`}
               </p>
               <ButtonLink href={nextHref ?? base} size="lg">
-                {nextHref ? "Continue to next module" : "Back to chapter"} <ArrowRight className="size-4" />
+                {nextHref ? m.module.continueNext : m.module.backToChapter} <ForwardArrow className="size-4" />
               </ButtonLink>
             </div>
           )}
         </article>
       )}
 
-      <nav aria-label="Module navigation" className="mt-8 grid grid-cols-2 gap-3">
+      <nav aria-label={m.module.navLabel} className="mt-8 grid grid-cols-2 gap-3">
         <Link
           href={prevHref}
           className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface px-4 py-3.5 transition hover:border-accent"
         >
-          <small className="text-xs text-subtle">Previous</small>
+          <small className="text-xs text-subtle">{m.module.previous}</small>
           <span className="flex items-center gap-1.5 font-semibold">
-            <ArrowLeft className="size-4" /> {module.prevId ? `Module ${module.position - 1}` : "Overview"}
+            <BackArrow className="size-4" />{" "}
+            {module.prevId ? t(m.common.moduleN, { n: module.position - 1 }) : m.module.overview}
           </span>
         </Link>
         {nextHref && (
@@ -229,9 +232,9 @@ export function ModuleView({
               stats.complete ? "border-accent bg-accent-soft hover:bg-accent-soft/70" : "border-line bg-surface hover:border-line-strong",
             )}
           >
-            <small className="text-xs text-subtle">{stats.complete ? "Next" : "Next (skip ahead)"}</small>
+            <small className="text-xs text-subtle">{stats.complete ? m.module.next : m.module.nextSkip}</small>
             <span className="flex items-center gap-1.5 font-semibold">
-              Module {module.position + 1} <ArrowRight className="size-4" />
+              {t(m.common.moduleN, { n: module.position + 1 })} <ForwardArrow className="size-4" />
             </span>
           </Link>
         )}
@@ -247,26 +250,26 @@ export function ModuleView({
           />
           <div
             role="dialog"
-            aria-label="Book reference"
+            aria-label={m.module.bookReference}
             aria-hidden={!bookOpen}
             className={cx(
-              "fixed inset-y-0 right-0 z-50 flex w-[min(720px,100vw)] flex-col border-l border-line bg-surface shadow-2xl transition-transform duration-300",
-              bookOpen ? "translate-x-0" : "invisible translate-x-full",
+              "fixed inset-y-0 end-0 z-50 flex w-[min(720px,100vw)] flex-col border-s border-line bg-surface shadow-2xl transition-transform duration-300",
+              bookOpen ? "translate-x-0" : cx("invisible", dir === "rtl" ? "-translate-x-full" : "translate-x-full"),
             )}
           >
             <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
               <div>
-                <h3 className="text-[15px] font-semibold">Book reference</h3>
-                <span className="text-[12.5px] text-subtle">Pages {module.pdfPages.label}</span>
+                <h3 className="text-[15px] font-semibold">{m.module.bookReference}</h3>
+                <span className="text-[12.5px] text-subtle">{t(m.module.pages, { pages: module.pdfPages.label })}</span>
               </div>
-              <button type="button" className={iconButton} onClick={() => setBookOpen(false)} aria-label="Close">
+              <button type="button" className={iconButton} onClick={() => setBookOpen(false)} aria-label={m.module.close}>
                 <X className="size-[18px]" />
               </button>
             </div>
             {bookOpen && (
               <iframe
                 src={`/api/book/${module.chapterId}/${module.id}#zoom=page-fit`}
-                title={`Book pages ${module.pdfPages.label}`}
+                title={t(m.module.pages, { pages: module.pdfPages.label })}
                 className="w-full flex-1 bg-surface-2"
               />
             )}
@@ -280,12 +283,12 @@ export function ModuleView({
           className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-black/85 p-6 backdrop-blur-sm"
           onClick={() => setLightbox(null)}
           role="dialog"
-          aria-label={lightbox.alt || "Image"}
+          aria-label={lightbox.alt || m.module.image}
         >
           <button
             type="button"
-            className="absolute top-4 right-4 inline-grid size-9 place-items-center rounded-lg text-white hover:bg-white/10"
-            aria-label="Close image"
+            className="absolute top-4 end-4 inline-grid size-9 place-items-center rounded-lg text-white hover:bg-white/10"
+            aria-label={m.module.closeImage}
           >
             <X className="size-5" />
           </button>
@@ -311,7 +314,7 @@ export function ModuleView({
   );
 }
 
-function Toc({ items }: { items: ModuleDetail["toc"] }) {
+function Toc({ items, title }: { items: ModuleDetail["toc"]; title: string }) {
   const [active, setActive] = useState<string | null>(items[0]?.id ?? null);
 
   useEffect(() => {
@@ -338,14 +341,14 @@ function Toc({ items }: { items: ModuleDetail["toc"] }) {
   if (!items.length) return null;
   return (
     <div className="sticky top-[88px]">
-      <p className="mb-2.5 text-xs font-semibold tracking-wider text-subtle uppercase">On this page</p>
-      <ul className="border-l border-line">
+      <p className="mb-2.5 text-xs font-semibold tracking-wider text-subtle uppercase">{title}</p>
+      <ul className="border-s border-line">
         {items.map((item) => (
           <li key={item.id}>
             <a
               href={`#${item.id}`}
               className={cx(
-                "-ml-px block border-l-2 py-1.5 pl-3.5 text-[13px] leading-snug transition",
+                "-ms-px block border-s-2 py-1.5 ps-3.5 text-[13px] leading-snug transition",
                 active === item.id ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:text-fg",
               )}
             >

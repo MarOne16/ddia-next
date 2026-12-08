@@ -29,7 +29,7 @@ export type ModuleSummary = {
   title: string;
   position: number;
   questionIds: string[];
-  estimatedMinutes: string | null;
+  estimatedMinutes: number | null;
 };
 
 export type ModuleDetail = ModuleSummary & {

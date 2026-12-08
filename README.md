@@ -24,3 +24,8 @@ pnpm dev                      # http://localhost:3000
   - ```` ```QUESTION_1 ````, ```` ```CORRECT_ANSWER_1 ```` and ```` ```GRADING_RUBRIC ```` blocks define questions
 - `app/api/grade`: grades an answer with Gemini. Reference answers and rubrics stay on the server until you submit.
 - Progress is stored in your browser (localStorage), so there's no database to set up.
+- Languages: English, French and Arabic (right-to-left). Every page lives under `/en`, `/fr` or `/ar`,
+  and `/` redirects based on your saved choice or your browser's language (`proxy.ts`).
+  UI strings are in `messages/`. Translated lessons are in `content/translations/<locale>/`, and any
+  lesson without a translation falls back to English. Run `pnpm check:translations` after editing them.
+- Adding a chapter: see "Writing a new chapter" in `AGENTS.md`.

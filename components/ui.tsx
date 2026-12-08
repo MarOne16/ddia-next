@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Moon, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Moon, Sun, type LucideProps } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { useI18n } from "./I18nProvider";
 
 export function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -102,15 +103,42 @@ export function ProgressRing({ pct, done, children }: { pct: number; done?: bool
   );
 }
 
+/* ── Direction-aware icons (point "forward" in reading order) ── */
+export function ForwardArrow(props: LucideProps) {
+  const Icon = useI18n().dir === "rtl" ? ArrowLeft : ArrowRight;
+  return <Icon {...props} />;
+}
+
+export function BackArrow(props: LucideProps) {
+  const Icon = useI18n().dir === "rtl" ? ArrowRight : ArrowLeft;
+  return <Icon {...props} />;
+}
+
+export function ForwardChevron(props: LucideProps) {
+  const Icon = useI18n().dir === "rtl" ? ChevronLeft : ChevronRight;
+  return <Icon {...props} />;
+}
+
+/** Chevron for <details>: points forward when closed, down when open. Needs `group` on <details>. */
+export function DisclosureChevron({ className }: { className?: string }) {
+  const rtl = useI18n().dir === "rtl";
+  return (
+    <ForwardChevron
+      className={cx("transition-transform", rtl ? "group-open:-rotate-90" : "group-open:rotate-90", className)}
+    />
+  );
+}
+
 /* ── Theme toggle ──────────────────────────────────────────── */
 export function ThemeToggle() {
+  const { m } = useI18n();
   const toggle = () => {
     const dark = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", dark);
     localStorage.setItem("ddia-theme", dark ? "dark" : "light");
   };
   return (
-    <button type="button" onClick={toggle} aria-label="Toggle dark mode" className={iconButton}>
+    <button type="button" onClick={toggle} aria-label={m.shell.toggleTheme} className={iconButton}>
       <Moon className="size-[18px] dark:hidden" />
       <Sun className="hidden size-[18px] dark:block" />
     </button>

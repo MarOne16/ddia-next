@@ -6,6 +6,8 @@ import { load as loadYaml } from "js-yaml";
 import { Marked } from "marked";
 import { markedHighlight } from "marked-highlight";
 import hljs from "highlight.js";
+import { DEFAULT_LOCALE, type Locale } from "./i18n";
+import { messages } from "@/messages";
 import type {
   ChapterNav,
   ModuleDetail,
@@ -16,23 +18,18 @@ import type {
   SectionStyle,
 } from "./types";
 
+// English source lives in content/chapters/<chapter>/; translations mirror the same file
+// names under content/translations/<locale>/<chapter>/. Missing translations fall back to English.
 const CONTENT_DIR = path.join(process.cwd(), "content", "chapters");
+const TRANSLATIONS_DIR = path.join(process.cwd(), "content", "translations");
 
-export const CHAPTERS: { id: string; number: number; title: string }[] = [
-  { id: "chapter-01", number: 1, title: "Trade-Offs in Data Systems Architecture" },
-  { id: "chapter-02", number: 2, title: "Defining Non-Functional Requirements" },
-  { id: "chapter-03", number: 3, title: "Data Models and Query Languages" },
-  { id: "chapter-04", number: 4, title: "Storage and Retrieval" },
-  { id: "chapter-05", number: 5, title: "Encoding and Evolution" },
-  { id: "chapter-06", number: 6, title: "Replication" },
-  { id: "chapter-07", number: 7, title: "Sharding" },
-  { id: "chapter-08", number: 8, title: "Transactions" },
-  { id: "chapter-09", number: 9, title: "The Trouble with Distributed Systems" },
-  { id: "chapter-10", number: 10, title: "Consistency and Consensus" },
-  { id: "chapter-11", number: 11, title: "Batch Processing" },
-  { id: "chapter-12", number: 12, title: "Stream Processing" },
-  { id: "chapter-13", number: 13, title: "A Philosophy of Streaming Systems" },
-];
+const CHAPTER_COUNT = 13;
+const chapterList = (locale: Locale) =>
+  Array.from({ length: CHAPTER_COUNT }, (_, i) => ({
+    id: `chapter-${String(i + 1).padStart(2, "0")}`,
+    number: i + 1,
+    title: messages[locale].chapterTitles[i],
+  }));
 
 const SECTION_STYLES: Record<string, SectionStyle> = {
   "🎯": "objective",
@@ -82,12 +79,12 @@ type ParsedChapter = {
 
 /* ── Helpers ───────────────────────────────────────────────── */
 
-function renderMarkdown(text: string, chapterId: string): string {
+function renderMarkdown(text: string, chapterId: string, locale: Locale): string {
   const prepared = text
     // ![alt](./assets/foo.png) -> /assets/foo.png
     .replace(/!\[([^\]]*)\]\(\.\/assets\/([^)]+)\)/g, "![$1](/assets/$2)")
     // [label](./03-module-foo.md) -> /chapter/<id>/module/03
-    .replace(/\[([^\]]+)\]\(\.\/(\d+)-[^)]*\.md\)/g, `[$1](/chapter/${chapterId}/module/$2)`);
+    .replace(/\[([^\]]+)\]\(\.\/(\d+)-[^)]*\.md\)/g, `[$1](/${locale}/chapter/${chapterId}/module/$2)`);
   return marked.parse(prepared, { async: false }) as string;
 }
 
@@ -129,7 +126,12 @@ function splitSections(body: string): { heading: string | null; markdown: string
   return out;
 }
 
-function parseModuleFile(filePath: string, chapterId: string): ParsedModule {
+// "Module 3: Title", "Module 3 : Titre", "الوحدة 3: عنوان" -> the title alone.
+const MODULE_PREFIX = /^[^\s:]+\s+\d+\s*:\s*/;
+// "| 15 min |" in English/French, "| 15 دقيقة |" in Arabic.
+const MINUTES = /\|\s*(\d+)\s*(?:min|دقيقة|دقائق)\s*\|/;
+
+function parseModuleFile(filePath: string, chapterId: string, locale: Locale): ParsedModule {
   const raw = fs.readFileSync(filePath, "utf8");
   const fm = raw.match(FRONT_MATTER_PATTERN);
   const meta = (fm ? (loadYaml(fm[1]) as Record<string, unknown>) : null) ?? {};
@@ -156,7 +158,7 @@ function parseModuleFile(filePath: string, chapterId: string): ParsedModule {
 
     for (const match of raw.markdown.matchAll(BLOCK_PATTERN)) {
       const before = raw.markdown.slice(cursor, match.index);
-      if (before.trim()) parts.push({ type: "markdown", html: renderMarkdown(before, chapterId) });
+      if (before.trim()) parts.push({ type: "markdown", html: renderMarkdown(before, chapterId, locale) });
       cursor = match.index! + match[0].length;
 
       const block = match[1].trim();
@@ -174,7 +176,7 @@ function parseModuleFile(filePath: string, chapterId: string): ParsedModule {
           type: "question",
           id: qid,
           number: questionCounter,
-          promptHtml: renderMarkdown(content, chapterId),
+          promptHtml: renderMarkdown(content, chapterId, locale),
         });
       } else if (label.startsWith("CORRECT_ANSWER") && pending) {
         pending.correctAnswer = content;
@@ -182,26 +184,26 @@ function parseModuleFile(filePath: string, chapterId: string): ParsedModule {
         pending.rubric = content;
       } else {
         // An ordinary code block: render it as-is.
-        parts.push({ type: "markdown", html: renderMarkdown(match[0], chapterId) });
+        parts.push({ type: "markdown", html: renderMarkdown(match[0], chapterId, locale) });
       }
     }
 
     const rest = raw.markdown.slice(cursor);
-    if (rest.trim()) parts.push({ type: "markdown", html: renderMarkdown(rest, chapterId) });
+    if (rest.trim()) parts.push({ type: "markdown", html: renderMarkdown(rest, chapterId, locale) });
     if (parts.length || sectionTitle) {
       sections.push({ id: `section-${index + 1}`, title: sectionTitle, style, parts });
     }
   });
 
-  const minutes = body.match(/\|\s*(\d+)\s*min\s*\|/);
+  const minutes = body.match(MINUTES);
 
   return {
     id,
     chapterId,
-    title,
+    title: title.replace(MODULE_PREFIX, ""),
     position: 0,
     questionIds,
-    estimatedMinutes: minutes ? `${minutes[1]} min` : null,
+    estimatedMinutes: minutes ? Number(minutes[1]) : null,
     sections,
     toc: sections
       .filter((s) => s.title && s.style !== "default")
@@ -213,10 +215,15 @@ function parseModuleFile(filePath: string, chapterId: string): ParsedModule {
   };
 }
 
-function loadChapters(): ParsedChapter[] {
-  return CHAPTERS.flatMap((chapter) => {
+function loadChapters(locale: Locale): ParsedChapter[] {
+  return chapterList(locale).flatMap((chapter) => {
     const dir = path.join(CONTENT_DIR, chapter.id);
     if (!fs.existsSync(dir)) return [];
+    const translatedDir = path.join(TRANSLATIONS_DIR, locale, chapter.id);
+    const source = (file: string) => {
+      const translated = path.join(translatedDir, file);
+      return locale !== DEFAULT_LOCALE && fs.existsSync(translated) ? translated : path.join(dir, file);
+    };
 
     const files = fs
       .readdirSync(dir)
@@ -224,10 +231,10 @@ function loadChapters(): ParsedChapter[] {
       .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
 
     const overviewFile = files.find((f) => f.startsWith("00-"));
-    const overview = overviewFile ? parseModuleFile(path.join(dir, overviewFile), chapter.id) : null;
+    const overview = overviewFile ? parseModuleFile(source(overviewFile), chapter.id, locale) : null;
     const modules = files
       .filter((f) => f !== overviewFile)
-      .map((f) => parseModuleFile(path.join(dir, f), chapter.id));
+      .map((f) => parseModuleFile(source(f), chapter.id, locale));
     if (!modules.length) return [];
 
     modules.forEach((m, i) => {
@@ -246,11 +253,11 @@ function loadChapters(): ParsedChapter[] {
 }
 
 /* Parse once in production; re-read on every request in dev so content edits show up. */
-let cached: ParsedChapter[] | null = null;
-function chapters(): ParsedChapter[] {
-  if (process.env.NODE_ENV === "development") return loadChapters();
-  cached ??= loadChapters();
-  return cached;
+const cached = new Map<Locale, ParsedChapter[]>();
+function chapters(locale: Locale): ParsedChapter[] {
+  if (process.env.NODE_ENV === "development") return loadChapters(locale);
+  if (!cached.has(locale)) cached.set(locale, loadChapters(locale));
+  return cached.get(locale)!;
 }
 
 function summary(m: ParsedModule): ModuleSummary {
@@ -266,9 +273,9 @@ function summary(m: ParsedModule): ModuleSummary {
 
 /* ── Public API ────────────────────────────────────────────── */
 
-export function getNav(): ChapterNav[] {
-  const loaded = new Map(chapters().map((c) => [c.id, c]));
-  return CHAPTERS.map((c) => {
+export function getNav(locale: Locale): ChapterNav[] {
+  const loaded = new Map(chapters(locale).map((c) => [c.id, c]));
+  return chapterList(locale).map((c) => {
     const found = loaded.get(c.id);
     return {
       id: c.id,
@@ -280,14 +287,14 @@ export function getNav(): ChapterNav[] {
   });
 }
 
-export function getChapter(chapterId: string) {
-  const c = chapters().find((ch) => ch.id === chapterId);
+export function getChapter(locale: Locale, chapterId: string) {
+  const c = chapters(locale).find((ch) => ch.id === chapterId);
   if (!c) return null;
   return { id: c.id, number: c.number, title: c.title, overviewHtml: c.overviewHtml, modules: c.modules.map(summary) };
 }
 
-export function getModule(chapterId: string, moduleId: string): ModuleDetail | null {
-  const m = chapters()
+export function getModule(locale: Locale, chapterId: string, moduleId: string): ModuleDetail | null {
+  const m = chapters(locale)
     .find((c) => c.id === chapterId)
     ?.modules.find((mod) => mod.id === moduleId);
   if (!m) return null;
@@ -296,15 +303,20 @@ export function getModule(chapterId: string, moduleId: string): ModuleDetail | n
 }
 
 /** Server-only: includes the reference answer and rubric. */
-export function getQuestion(chapterId: string, moduleId: string, questionId: string): QuestionRecord | null {
-  const m = chapters()
+export function getQuestion(
+  locale: Locale,
+  chapterId: string,
+  moduleId: string,
+  questionId: string,
+): QuestionRecord | null {
+  const m = chapters(locale)
     .find((c) => c.id === chapterId)
     ?.modules.find((mod) => mod.id === moduleId);
   return m?.questions[questionId] ?? null;
 }
 
 export function allModuleParams() {
-  return chapters().flatMap((c) => c.modules.map((m) => ({ chapterId: c.id, moduleId: m.id })));
+  return chapters(DEFAULT_LOCALE).flatMap((c) => c.modules.map((m) => ({ chapterId: c.id, moduleId: m.id })));
 }
 
 export function aiConfigured(): boolean {

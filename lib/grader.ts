@@ -1,11 +1,9 @@
 import "server-only";
 
 import { GoogleGenAI } from "@google/genai";
+import { messages } from "@/messages";
+import type { Locale } from "./i18n";
 import type { GradeResult } from "./types";
-
-const NO_KEY_WARNING =
-  "Add a free Gemini API key (aistudio.google.com/apikey) to .env.local to get AI feedback.";
-const FAILED_WARNING = "AI feedback is unavailable right now. Showing the reference answer.";
 
 function fallback(correctAnswer: string, warning: string): GradeResult {
   return { score: null, feedback: "", strengths: [], keyMissing: [], fallbackUsed: true, warning, correctAnswer };
@@ -15,7 +13,13 @@ function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.map((v) => String(v).trim()).filter(Boolean) : [];
 }
 
-function buildPrompt(question: string, correctAnswer: string, rubric: string, studentAnswer: string) {
+function buildPrompt(
+  question: string,
+  correctAnswer: string,
+  rubric: string,
+  studentAnswer: string,
+  language: string,
+) {
   return `You are a supportive but rigorous tutor for a data engineering course
 based on "Designing Data-Intensive Applications" by Martin Kleppmann.
 
@@ -36,6 +40,9 @@ RULES:
   5 = Excellent, comprehensive answer
 - Keep your feedback concise (150-300 words max).
 - Use markdown formatting for readability.
+- Write "feedback", "key_missing" and "strengths" in ${language}, whatever language the
+  student used. Keep the JSON keys in English. Technical terms may stay in English
+  where that is the usual practice.
 
 Respond in this exact JSON format:
 {
@@ -65,16 +72,18 @@ export async function gradeAnswer(input: {
   correctAnswer: string;
   rubric: string;
   studentAnswer: string;
+  locale: Locale;
 }): Promise<GradeResult> {
+  const t = messages[input.locale];
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
-  const model = (process.env.GEMINI_MODEL ?? "gemini-2.5-flash").trim();
-  if (apiKey.length < 20 || apiKey.includes("...")) return fallback(input.correctAnswer, NO_KEY_WARNING);
+  const model = (process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite").trim();
+  if (apiKey.length < 20 || apiKey.includes("...")) return fallback(input.correctAnswer, t.api.noKey);
 
   try {
     const ai = new GoogleGenAI({ apiKey });
     const response = await ai.models.generateContent({
       model,
-      contents: buildPrompt(input.question, input.correctAnswer, input.rubric, input.studentAnswer),
+      contents: buildPrompt(input.question, input.correctAnswer, input.rubric, input.studentAnswer, t.languageName),
       config: { temperature: 0.3, maxOutputTokens: 2048, responseMimeType: "application/json" },
     });
     const payload = JSON.parse(response.text ?? "{}") as Record<string, unknown>;
@@ -90,6 +99,6 @@ export async function gradeAnswer(input: {
     };
   } catch (error) {
     console.error("Gemini grading failed:", error);
-    return fallback(input.correctAnswer, FAILED_WARNING);
+    return fallback(input.correctAnswer, t.api.failed);
   }
 }
