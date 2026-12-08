@@ -1,0 +1,243 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { Check, ChevronRight, Info, Layers, Menu, X } from "lucide-react";
+import { moduleStats, overallStats, streak, useProgress } from "@/lib/progress";
+import type { ChapterNav } from "@/lib/types";
+import { ProgressBar, ThemeToggle, cx, iconButton } from "./ui";
+
+export type Crumb = { label: string; href?: string };
+
+export function Shell({
+  nav,
+  aiConfigured,
+  crumbs,
+  actions,
+  topProgress,
+  wide,
+  rail,
+  children,
+}: {
+  nav: ChapterNav[];
+  aiConfigured: boolean;
+  crumbs: Crumb[];
+  actions?: ReactNode;
+  topProgress?: number;
+  wide?: boolean;
+  rail?: ReactNode;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[284px_minmax(0,1fr)]">
+      <Sidebar nav={nav} open={open} onClose={() => setOpen(false)} />
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-bg/80 px-4 backdrop-blur-md sm:px-6">
+          <button
+            type="button"
+            className={cx(iconButton, "-ml-2 lg:hidden")}
+            onClick={() => setOpen(true)}
+            aria-label="Open navigation"
+            aria-expanded={open}
+          >
+            <Menu className="size-[18px]" />
+          </button>
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px] text-subtle">
+            {crumbs.map((c, i) => (
+              <span key={i} className={cx("flex min-w-0 items-center gap-1.5", i < crumbs.length - 2 && "max-sm:hidden")}>
+                {i > 0 && <ChevronRight className="size-3.5 flex-none text-line-strong" />}
+                {c.href ? (
+                  <Link href={c.href} className="truncate text-muted hover:text-fg">
+                    {c.label}
+                  </Link>
+                ) : (
+                  <span aria-current="page" className="truncate font-medium text-fg">
+                    {c.label}
+                  </span>
+                )}
+              </span>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            {actions}
+            <ThemeToggle />
+          </div>
+          {topProgress !== undefined && (
+            <div className="absolute inset-x-0 -bottom-px h-0.5" aria-hidden>
+              <div className="h-full bg-accent transition-[width] duration-700" style={{ width: `${topProgress}%` }} />
+            </div>
+          )}
+        </header>
+
+        {!aiConfigured && (
+          <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-[13.5px] sm:mx-6">
+            <Info className="mt-0.5 size-4 flex-none text-warn" />
+            <span>
+              <strong className="font-semibold">AI feedback is off.</strong> Add a free Gemini key to{" "}
+              <code className="font-mono text-[12.5px]">.env.local</code> to get scored feedback. You&apos;ll still see
+              the reference answers.
+            </span>
+          </div>
+        )}
+
+        <div
+          className={cx(
+            "mx-auto grid w-full gap-14 px-4 pt-8 pb-24 sm:px-8 sm:pt-10",
+            wide ? "max-w-[944px]" : "max-w-[1060px] xl:grid-cols-[minmax(0,720px)_220px]",
+          )}
+        >
+          <main id="main" className={cx("min-w-0", !wide && "mx-auto w-full max-w-[720px] xl:mx-0")}>
+            {children}
+          </main>
+          {rail && <aside className="hidden xl:block">{rail}</aside>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onClose: () => void }) {
+  const progress = useProgress();
+  const pathname = usePathname();
+  const overall = overallStats(progress, nav);
+  const days = streak(progress);
+
+  return (
+    <>
+      <div
+        className={cx(
+          "fixed inset-0 z-40 bg-black/40 transition-opacity lg:hidden",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+        onClick={onClose}
+        aria-hidden
+      />
+      <aside
+        className={cx(
+          "fixed inset-y-0 left-0 z-50 flex w-[min(284px,86vw)] flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-3 pt-4 pb-6 transition-transform duration-300",
+          "lg:sticky lg:top-0 lg:z-0 lg:h-screen lg:w-auto lg:translate-x-0",
+          open ? "translate-x-0 shadow-2xl" : "-translate-x-full",
+        )}
+        aria-label="Course navigation"
+      >
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-1">
+            <span className="grid size-8 place-items-center rounded-lg bg-accent text-on-accent">
+              <Layers className="size-[18px]" strokeWidth={2.4} />
+            </span>
+            <span className="leading-tight">
+              <strong className="block text-sm font-semibold">DDIA Interactive</strong>
+              <small className="text-xs text-subtle">Learn by doing</small>
+            </span>
+          </Link>
+          <button type="button" className={cx(iconButton, "lg:hidden")} onClick={onClose} aria-label="Close navigation">
+            <X className="size-[18px]" />
+          </button>
+        </div>
+
+        <div className="rounded-xl border border-line bg-surface-2 p-3">
+          <div className="mb-2 flex justify-between text-[13px] text-muted">
+            <span>Course progress</span>
+            <strong className="font-semibold text-fg tabular-nums">{progress ? `${overall.pct}%` : "–"}</strong>
+          </div>
+          <ProgressBar pct={overall.pct} label="Course progress" />
+          <div className="mt-2.5 flex justify-between text-xs text-subtle">
+            <span>
+              <strong className="font-semibold text-fg">{overall.answered}</strong> answered
+            </span>
+            <span>
+              <strong className="font-semibold text-fg">{overall.completedModules}</strong> modules
+            </span>
+            <span>
+              <strong className="font-semibold text-fg">{days}</strong> day streak
+            </span>
+          </div>
+        </div>
+
+        <nav className="flex flex-col gap-0.5">
+          {nav.map((chapter) =>
+            chapter.active ? (
+              <details key={chapter.id} open={pathname.includes(chapter.id) || pathname === "/"} className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-lg p-2 text-[13.5px] font-semibold hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+                  <span className="grid size-[22px] flex-none place-items-center rounded-md bg-accent-soft text-[11px] text-accent-ink">
+                    {chapter.number}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
+                  <ChevronRight className="size-3.5 text-subtle transition-transform group-open:rotate-90" />
+                </summary>
+                <Link
+                  href={`/chapter/${chapter.id}`}
+                  className={cx(
+                    "mt-0.5 ml-8 block rounded-lg px-2 py-1.5 text-[13px] hover:bg-surface-2 hover:text-fg",
+                    pathname === `/chapter/${chapter.id}` ? "font-medium text-fg" : "text-muted",
+                  )}
+                >
+                  Chapter overview
+                </Link>
+                <ol className="mb-2 ml-5 border-l border-line pl-3">
+                  {chapter.modules.map((m) => {
+                    const href = `/chapter/${chapter.id}/module/${m.id}`;
+                    const current = pathname === href;
+                    const s = moduleStats(progress, m);
+                    return (
+                      <li key={m.id}>
+                        <Link
+                          href={href}
+                          aria-current={current ? "page" : undefined}
+                          className={cx(
+                            "flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] leading-snug transition",
+                            current ? "bg-accent-soft font-medium text-accent-ink" : "text-muted hover:bg-surface-2 hover:text-fg",
+                          )}
+                        >
+                          <span
+                            className={cx(
+                              "grid size-[18px] flex-none place-items-center rounded-full border-[1.5px] text-[10px] font-semibold",
+                              s.complete
+                                ? "border-success bg-success text-white"
+                                : current
+                                  ? "border-accent text-accent-ink"
+                                  : "border-line-strong text-subtle",
+                            )}
+                          >
+                            {s.complete ? <Check className="size-2.5" strokeWidth={4} /> : m.position}
+                          </span>
+                          <span className="min-w-0 flex-1">{m.title.replace(/^Module \d+:\s*/, "")}</span>
+                          {!s.complete && s.answered > 0 && (
+                            <span className="text-[11px] text-subtle tabular-nums">
+                              {s.answered}/{s.total}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </details>
+            ) : (
+              <div key={chapter.id} className="flex items-center gap-2.5 p-2 text-[13.5px] text-subtle">
+                <span className="grid size-[22px] flex-none place-items-center rounded-md bg-surface-3 text-[11px] font-semibold">
+                  {chapter.number}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{chapter.title}</span>
+                <span className="text-[11px]">Soon</span>
+              </div>
+            ),
+          )}
+        </nav>
+      </aside>
+    </>
+  );
+}

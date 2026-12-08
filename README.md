@@ -1,0 +1,26 @@
+# DDIA Interactive (Next.js)
+
+An interactive, learn-by-doing course companion for *Designing Data-Intensive Applications*.
+Each module is a scenario: you write your answer, get scored feedback from Gemini, then see the reference answer.
+
+## Run it
+
+```bash
+pnpm install
+cp .env.example .env.local   # then add your Gemini key
+pnpm dev                      # http://localhost:3000
+```
+
+- **AI feedback:** get a free key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY`.
+  Without one, the app still works and shows the reference answers.
+- **Book pages (optional):** set `BOOK_PDF_PATH` to the absolute path of your own copy of the book PDF.
+  Modules with `pdf_pages` in their front matter then get a "Book p. …" side panel. The PDF is never copied into the project.
+
+## How it's built
+
+- Next.js (App Router) + TypeScript + Tailwind CSS
+- `content/chapters/<chapter>/NN-*.md`: course modules, parsed at build time by `lib/content.ts`
+  - `## 🎯 …`, `## 🎭 …` and similar headings set the section style
+  - ```` ```QUESTION_1 ````, ```` ```CORRECT_ANSWER_1 ```` and ```` ```GRADING_RUBRIC ```` blocks define questions
+- `app/api/grade`: grades an answer with Gemini. Reference answers and rubrics stay on the server until you submit.
+- Progress is stored in your browser (localStorage), so there's no database to set up.
