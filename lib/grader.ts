@@ -67,6 +67,30 @@ ${studentAnswer}
 Evaluate the student's answer now.`;
 }
 
+/* Gemini returns 429/5xx when a model is briefly overloaded. Retry those with backoff. */
+const RETRY_DELAYS_MS = [1000, 2000, 4000];
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+
+function isRetryable(error: unknown) {
+  const status = (error as { status?: unknown })?.status;
+  // No status means the request never got a response (network error, timeout).
+  return typeof status !== "number" || RETRYABLE_STATUS.has(status);
+}
+
+async function withRetry<T>(call: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await call();
+    } catch (error) {
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (delay === undefined || !isRetryable(error)) throw error;
+      const status = (error as { status?: unknown })?.status ?? "network";
+      console.warn(`Gemini call failed (${status}), retrying in ${delay}ms (attempt ${attempt + 2}/${RETRY_DELAYS_MS.length + 1})`);
+      await new Promise((r) => setTimeout(r, delay + Math.random() * 250));
+    }
+  }
+}
+
 export async function gradeAnswer(input: {
   question: string;
   correctAnswer: string;
@@ -81,11 +105,13 @@ export async function gradeAnswer(input: {
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model,
-      contents: buildPrompt(input.question, input.correctAnswer, input.rubric, input.studentAnswer, t.languageName),
-      config: { temperature: 0.3, maxOutputTokens: 2048, responseMimeType: "application/json" },
-    });
+    const response = await withRetry(() =>
+      ai.models.generateContent({
+        model,
+        contents: buildPrompt(input.question, input.correctAnswer, input.rubric, input.studentAnswer, t.languageName),
+        config: { temperature: 0.3, maxOutputTokens: 2048, responseMimeType: "application/json" },
+      }),
+    );
     const payload = JSON.parse(response.text ?? "{}") as Record<string, unknown>;
     const rawScore = Number(payload.score);
     return {
