@@ -47,6 +47,52 @@ const fr: Messages = {
     toggleTheme: "Basculer le mode sombre",
     language: "Langue",
   },
+  help: {
+    open: "Comment fonctionne la plateforme",
+    title: "Comment apprendre ici",
+    intro: "Ce cours enseigne DDIA en vous faisant décider d’abord, puis en expliquant le raisonnement.",
+    loopTitle: "La boucle d’apprentissage",
+    steps: [
+      {
+        title: "Lisez la situation",
+        text: "Chaque module commence par un problème d’architecture réaliste : vrais chiffres, vrais outils, un interlocuteur avec une échéance.",
+      },
+      {
+        title: "Prenez position",
+        text: "Rédigez votre réponse avec vos mots avant de voir l’explication. La suite reste verrouillée tant que vous n’avez pas répondu.",
+      },
+      {
+        title: "Recevez un retour",
+        text: "L’IA note votre réponse de 1 à 5 selon une grille et liste vos points forts et vos lacunes. La réponse de référence s’affiche ensuite.",
+      },
+      {
+        title: "Lisez l’explication",
+        text: "L’explication du livre se déverrouille. Comparez-la à votre réponse, révisez si vous le souhaitez et passez à la question suivante.",
+      },
+    ],
+    anatomyTitle: "Contenu d’un module",
+    sections: [
+      { icon: "🎯", title: "Objectif", text: "Ce que vous saurez analyser à la fin." },
+      { icon: "🎭", title: "Situation", text: "Le scénario qui pose le compromis." },
+      { icon: "🤔", title: "À vous", text: "Une question à traiter avant de lire l’explication." },
+      { icon: "📖", title: "L’explication", text: "L’argument du livre, déverrouillé après votre réponse." },
+      { icon: "🧪", title: "Quiz de contrôle", text: "Des questions courtes pour vérifier que l’idée est acquise." },
+      { icon: "💡", title: "À retenir", text: "La phrase que vous diriez en entretien." },
+    ],
+    scoringTitle: "Comment les réponses sont notées",
+    scoringText:
+      "La note récompense le raisonnement, pas les mots-clés. Nommez le compromis, dites de quoi il dépend et donnez des exemples concrets. Vous pouvez réviser et soumettre à nouveau.",
+    tipsTitle: "Conseils pour bien apprendre",
+    tips: [
+      "Inutile de lire le livre avant. Répondez à chaque question, puis utilisez « Livre p. » pour lire la section.",
+      "Engagez-vous sur une réponse même en cas de doute. Une erreur corrigée se retient mieux qu’une question sautée.",
+      "Écrivez 3 à 5 phrases : votre choix, pourquoi, et ce qui vous ferait changer d’avis.",
+      "Utilisez le bouton « Livre p. » pour lire les pages originales à côté du module.",
+      "Faites un module par jour pour garder votre série. La progression est enregistrée dans ce navigateur.",
+      "Terminez chaque chapitre par son évaluation finale pour tout réviser ensemble.",
+    ],
+    gotIt: "Compris",
+  },
   home: {
     kicker: "Édition interactive",
     title: "Designing Data‑Intensive Applications",
