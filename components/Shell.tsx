@@ -7,6 +7,7 @@ import { Check, Info, Languages, Layers, Menu, X } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, hasLocale, switchLocalePath } from "@/lib/i18n";
 import { moduleStats, overallStats, streak, useProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
+import { HelpButton } from "./HelpDialog";
 import { useI18n } from "./I18nProvider";
 import { DisclosureChevron, ForwardChevron, ProgressBar, ThemeToggle, cx, iconButton } from "./ui";
 
@@ -76,6 +77,7 @@ export function Shell({
           </nav>
           <div className="flex items-center gap-2">
             {actions}
+            <HelpButton />
             <LanguageSwitcher />
             <ThemeToggle />
           </div>

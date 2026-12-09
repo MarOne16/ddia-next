@@ -46,6 +46,52 @@ const en = {
     toggleTheme: "Toggle dark mode",
     language: "Language",
   },
+  help: {
+    open: "How this platform works",
+    title: "How to learn here",
+    intro: "This course teaches DDIA by making you decide first, then explaining the reasoning.",
+    loopTitle: "The learning loop",
+    steps: [
+      {
+        title: "Read the situation",
+        text: "Each module opens with a realistic architecture problem: real numbers, real tools, a stakeholder with a deadline.",
+      },
+      {
+        title: "Make your call",
+        text: "Write your answer in your own words before you see the explanation. What comes next stays locked until you answer.",
+      },
+      {
+        title: "Get feedback",
+        text: "AI scores your answer from 1 to 5 against a rubric and lists your strengths and gaps. Then the reference answer is shown.",
+      },
+      {
+        title: "Read the reveal",
+        text: "The book's explanation unlocks. Compare it with what you wrote, revise if you want, and move to the next question.",
+      },
+    ],
+    anatomyTitle: "What's in a module",
+    sections: [
+      { icon: "🎯", title: "Learning objective", text: "What you'll be able to reason about by the end." },
+      { icon: "🎭", title: "Situation", text: "The scenario that frames the trade-off." },
+      { icon: "🤔", title: "Your turn", text: "A question you answer before reading the explanation." },
+      { icon: "📖", title: "The reveal", text: "The book's argument, unlocked once you've answered." },
+      { icon: "🧪", title: "Checkpoint quiz", text: "Short questions to check that the idea stuck." },
+      { icon: "💡", title: "Key takeaway", text: "The one sentence you'd say in an interview." },
+    ],
+    scoringTitle: "How answers are scored",
+    scoringText:
+      "Scoring rewards reasoning, not keywords. Name the trade-off, say what it depends on, and use concrete examples. You can revise and resubmit any answer.",
+    tipsTitle: "Tips for learning well",
+    tips: [
+      "You don't need to read the book first. Answer each question, then use “Book p.” to read the section.",
+      "Commit to an answer even when you're unsure. A wrong guess you then correct sticks better than skipping.",
+      "Write 3–5 sentences: your choice, why, and what would change your mind.",
+      "Use the “Book p.” button to read the original pages alongside the module.",
+      "Do one module a day to keep your streak going. Progress is saved in this browser.",
+      "Finish each chapter with its final assessment to test everything together.",
+    ],
+    gotIt: "Got it",
+  },
   home: {
     kicker: "Interactive edition",
     title: "Designing Data‑Intensive Applications",
