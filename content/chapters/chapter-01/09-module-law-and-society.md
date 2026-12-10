@@ -67,9 +67,12 @@ CORRECT_ANSWER_1:
    50 of which are Alice's).
    
    Options:
+
    a) Rewrite entire files without Alice's events (expensive, slow)
+
    b) Use a privacy-aware format with encryption per user → delete 
       Alice's encryption key (crypto-shredding)
+
    c) Maintain a "deletion manifest" and filter at query time
    
    Challenge: This can require rewriting TERABYTES of data.
@@ -88,9 +91,13 @@ CORRECT_ANSWER_1:
    delete a specific message from the middle of a topic.
    
    Options:
+
    a) Wait for retention to expire (but this might be months/years)
+
    b) Use log compaction with tombstone records
+
    c) Encrypt per-user and delete the key (crypto-shredding)
+
    d) Rewrite the entire topic without Alice's events (extremely 
       expensive and operationally risky)
    
@@ -102,8 +109,11 @@ CORRECT_ANSWER_1:
    contribution without retraining from scratch?
    
    Options:
+
    a) Retrain the model without Alice's data (expensive but thorough)
+
    b) Use "machine unlearning" techniques (research area, not production-ready)
+
    c) Argue that the model's weights don't constitute "personal data" 
       (legally uncertain)
    
@@ -111,9 +121,12 @@ CORRECT_ANSWER_1:
 
 8. Backup tapes — MODERATE-HARD
    Options:
+
    a) Maintain a "deletion manifest" — when restoring from backup, 
       apply deletions before the data becomes accessible
+
    b) Encrypt per-user and destroy keys (crypto-shredding)
+
    c) Accept that backup deletion isn't feasible and rely on backup 
       retention policies (backups expire after 2 years)
    
@@ -276,16 +289,21 @@ CORRECT_ANSWER_3:
    - "Data you don't have can't be subpoenaed."
 
 3. Architectural decisions for user protection:
+
    a) LOCAL-FIRST ARCHITECTURE: Store sensitive data only on the user's 
       device. Sync encrypted data to the cloud only for backup, with 
       keys held only by the user.
+
    b) END-TO-END ENCRYPTION: Even if you store data on your servers, 
       encrypt it so that only the user can decrypt it. You literally 
       cannot comply with a subpoena because you can't read the data.
+
    c) DATA MINIMIZATION BY DEFAULT: Don't collect data you don't need 
       for the core product functionality.
+
    d) PSEUDONYMIZATION: Use random IDs instead of email addresses. 
       Even if data is subpoenaed, it can't be linked to a person.
+
    e) NO SERVER-SIDE ANALYTICS: If you must do analytics, do it on 
       aggregated, anonymized data that can't be traced to individuals.
 
