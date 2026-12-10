@@ -281,10 +281,14 @@ For each scenario, would you recommend cloud or self-hosting?
 Justify each answer in one sentence.
 
 a) A high-frequency trading firm processing stock orders in microseconds
+
 b) A startup building an MVP with 2 engineers and 3 months of runway
+
 c) A hospital system storing patient medical records in Germany
+
 d) A streaming service processing 500 TB of video encoding per day 
    with predictable, constant load
+
 e) A seasonal e-commerce store that gets 10x traffic on Black Friday
 ```
 

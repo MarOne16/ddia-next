@@ -103,24 +103,38 @@ QUESTION_2:
 Classify each of the following as "System of Record" or "Derived Data":
 
 a) The PostgreSQL users table where new users register
+
 b) A Redis cache of user profiles for the homepage
+
 c) An Elasticsearch index of all blog posts
+
 d) A materialized view that pre-computes daily revenue
+
 e) A trained ML model for spam detection
+
 f) The S3 bucket where uploaded images are stored
+
 g) A CDN-cached version of those images
+
 h) The Kafka topic receiving raw clickstream events
 ```
 
 ```
 CORRECT_ANSWER_2:
 a) System of Record — This is where user data is FIRST written
+
 b) Derived Data — Copied from PostgreSQL, recreatable
+
 c) Derived Data — Built from the blog posts database, recreatable
+
 d) Derived Data — Computed from transaction records, recreatable
+
 e) Derived Data — Trained from a labeled dataset, can be retrained
+
 f) System of Record — This is where the original images live
+
 g) Derived Data — Copied from S3, recreatable
+
 h) This is nuanced: If Kafka is the FIRST place events are written 
    (before any database), then it IS the System of Record for those 
    events. If Kafka receives events that were first written elsewhere, 

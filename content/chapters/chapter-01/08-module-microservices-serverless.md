@@ -162,8 +162,11 @@ GET /api/users/:id
 Response: { "id": 42, "name": "Alice", "email": "alice@example.com" }
 
 Three other services depend on this API. You need to make these changes:
+
 a) Add a new field "phone_number" 
+
 b) Rename "name" to "full_name"
+
 c) Remove the "email" field (it's moving to a separate auth service)
 
 For each change, explain: 
@@ -290,10 +293,14 @@ For each scenario, choose the best architecture:
 Monolith, Microservices, or Serverless
 
 a) A 3-person startup building an MVP e-commerce site
+
 b) A 500-person company with 30 teams building a banking platform
+
 c) A webhook handler that processes GitHub events (sporadic, 
    short-lived tasks)
+
 d) A real-time chat application with persistent WebSocket connections
+
 e) A team of 20 engineers building an internal HR tool
 ```
 
