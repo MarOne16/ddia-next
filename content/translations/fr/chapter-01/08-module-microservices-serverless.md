@@ -161,8 +161,11 @@ GET /api/users/:id
 Réponse : { "id": 42, "name": "Alice", "email": "alice@example.com" }
 
 Trois autres services dépendent de cette API. Vous devez faire ces modifications :
+
 a) Ajouter un nouveau champ « phone_number »
+
 b) Renommer « name » en « full_name »
+
 c) Supprimer le champ « email » (il part dans un service d’authentification séparé)
 
 Pour chaque modification, expliquez :
@@ -289,10 +292,14 @@ Pour chaque scénario, choisissez la meilleure architecture :
 monolithe, microservices ou serverless
 
 a) Une startup de 3 personnes qui construit le MVP d’un site e-commerce
+
 b) Une entreprise de 500 personnes et 30 équipes qui construit une plateforme bancaire
+
 c) Un gestionnaire de webhooks qui traite des événements GitHub (tâches sporadiques
    et de courte durée)
+
 d) Une application de chat en temps réel avec des connexions WebSocket persistantes
+
 e) Une équipe de 20 ingénieurs qui construit un outil RH interne
 ```
 

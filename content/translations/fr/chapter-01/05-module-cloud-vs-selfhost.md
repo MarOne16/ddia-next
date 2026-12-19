@@ -281,10 +281,14 @@ Pour chaque scénario, recommanderiez-vous le cloud ou l’auto-hébergement ?
 Justifiez chaque réponse en une phrase.
 
 a) Une société de trading haute fréquence qui traite des ordres boursiers en microsecondes
+
 b) Une startup qui construit un MVP avec 2 ingénieurs et 3 mois de trésorerie
+
 c) Un réseau hospitalier qui stocke des dossiers médicaux de patients en Allemagne
+
 d) Un service de streaming qui traite 500 To d’encodage vidéo par jour
    avec une charge prévisible et constante
+
 e) Une boutique e-commerce saisonnière qui reçoit 10 fois plus de trafic au Black Friday
 ```
 

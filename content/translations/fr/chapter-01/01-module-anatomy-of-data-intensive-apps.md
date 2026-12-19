@@ -100,9 +100,13 @@ Vous construisez une plateforme de réseau social (pensez à Twitter/X). Associe
 chacune de ces fonctionnalités à la ou aux briques nécessaires :
 
 a) Un utilisateur publie un tweet → quelle(s) brique(s) ?
+
 b) Un utilisateur recherche des tweets sur « IA » → quelle(s) brique(s) ?
+
 c) Un utilisateur voit sa timeline (tweets des personnes qu’il suit) → quelle(s) brique(s) ?
+
 d) La barre latérale « Tendances » → quelle(s) brique(s) ?
+
 e) Les recommandations « Vous aimeriez peut-être suivre… » → quelle(s) brique(s) ?
 
 Expliquez votre raisonnement pour chacune.

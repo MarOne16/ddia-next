@@ -432,14 +432,23 @@ Terms: ETL, ELT, Data Warehouse, Data Lake, Reverse ETL, OLTP, OLAP,
 Data Pipeline, Data Silo
 
 Definitions:
+
 a) A centralized analytical database with a structured schema
+
 b) Data that exists in one operational system but isn't accessible to others
+
 c) Extract data, transform it externally, then load into the warehouse
+
 d) Taking analytical outputs and pushing them back to operational systems
+
 e) Online Transaction Processing (point queries, low latency)
+
 f) A repository storing raw data in any format without schema enforcement
+
 g) Extract data, load it raw into the warehouse, then transform with SQL
+
 h) Online Analytical Processing (aggregations, complex queries)
+
 i) The automated process of moving data between systems
 ```
 

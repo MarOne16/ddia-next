@@ -352,11 +352,14 @@ CORRECT_ANSWER:
    - Consider using Kafka Connect's built-in monitoring
 
 4. PRIORITY (what to fix first):
+
    a) Redis cache — fix FIRST because it directly affects user-facing 
       experience (new users can't log in if their profile isn't cached, 
       though ideally cache misses fall through to PostgreSQL)
+
    b) Elasticsearch — fix SECOND because search functionality is 
       degraded (new users and products not searchable)
+
    c) Snowflake — fix LAST because analytics can tolerate a delay 
       (analysts won't notice a 6-hour gap until their morning reports)
 
@@ -428,6 +431,7 @@ THE FULL DATA JOURNEY:
    - This starts the ASYNCHRONOUS data flow
 
 6. REAL-TIME CONSUMERS (Stream Processing):
+
    a) Fraud Detection Service
       - Consumes event in real-time
       - Checks patterns (unusual amount, new device, rapid purchases)
@@ -509,10 +513,14 @@ a mental health tracking app. You collect:
 - Sleep data (from wearable integration)
 
 The product team wants to:
+
 a) Build an AI feature that detects early signs of depression by 
    analyzing mood trends + journal text + sleep patterns
+
 b) Store all data for 10 years for longitudinal health research
+
 c) Sell anonymized, aggregated insights to pharmaceutical companies
+
 d) Comply with GDPR and HIPAA (health data regulations)
 
 Analyze this from EVERY angle covered in Chapter 1:

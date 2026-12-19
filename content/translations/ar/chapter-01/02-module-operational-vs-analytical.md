@@ -111,14 +111,19 @@ QUESTION_2:
 لكل استعلام أدناه، صنّفه على أنه OLTP أو OLAP واشرح السبب:
 
 أ) `SELECT * FROM users WHERE id = 42;`
+
 ب) `SELECT region, AVG(order_total) FROM orders
    WHERE created_at >= '2025-01-01' GROUP BY region;`
+
 ج) `UPDATE products SET stock = stock - 1 WHERE id = 789;`
+
 د) `SELECT product_category, COUNT(*) as purchase_count
    FROM orders JOIN products ON orders.product_id = products.id
    WHERE orders.created_at BETWEEN '2024-01-01' AND '2025-01-01'
    GROUP BY product_category ORDER BY purchase_count DESC LIMIT 10;`
+
 هـ) `INSERT INTO orders (user_id, product_id, amount) VALUES (42, 789, 29.99);`
+
 و) `SELECT u.country, COUNT(DISTINCT u.id) as active_users
    FROM users u JOIN sessions s ON u.id = s.user_id
    WHERE s.last_active >= NOW() - INTERVAL '30 days'
@@ -317,22 +322,32 @@ QUESTION:
 لدى شركتك الأنظمة التالية. صنّف كلًّا منها على أنه تشغيلي أو تحليلي:
 
 أ) قاعدة بيانات PostgreSQL التي تشغّل عملية الدفع
+
 ب) مستودع بيانات Snowflake يستخدمه فريق المالية
+
 ج) عنقود Redis يخزّن جلسات المستخدمين مؤقتًا
+
 د) عنقود ClickHouse يعرض لوحات مبيعات لحظية على شاشة المكتب
+
 هـ) قاعدة بيانات MongoDB التي تخزّن تفضيلات المستخدمين
+
 و) مهمة Spark تعمل ليلًا لحساب القيمة الدائمة للعميل (customer lifetime value)
 ```
 
 ```
 CORRECT_ANSWER:
 أ) تشغيلي — يخدم المستخدمين النهائيين، عبء عمل OLTP، قراءة/كتابة
+
 ب) تحليلي — يستخدمه فريق داخلي، عبء عمل OLAP، قراءة في الغالب
+
 ج) تشغيلي — يخدم المستخدمين النهائيين (إدارة الجلسات)، ذاكرة مؤقتة بزمن استجابة منخفض
+
 د) هذه حالة هجينة — تحليلات لحظية (تحليلات المنتج).
    تشغّل استعلامات تحليلية لكنها تخدم غرضًا تشغيليًا.
    صُمّم ClickHouse لحالة الاستخدام هذه «OLAP اللحظي».
+
 هـ) تشغيلي — يخدم المستخدمين النهائيين، يخزّن حالة قابلة للتعديل، عبء عمل OLTP
+
 و) تحليلي — معالجة دفعية، تجميع، ليس موجّهًا للمستخدمين
 
 GRADING_RUBRIC:

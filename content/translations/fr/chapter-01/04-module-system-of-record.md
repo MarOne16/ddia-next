@@ -103,24 +103,38 @@ QUESTION_2:
 Classez chacun des éléments suivants en « système de référence » ou « données dérivées » :
 
 a) La table users de PostgreSQL où s’inscrivent les nouveaux utilisateurs
+
 b) Un cache Redis des profils utilisateur pour la page d’accueil
+
 c) Un index Elasticsearch de tous les articles de blog
+
 d) Une vue matérialisée qui pré-calcule le chiffre d’affaires quotidien
+
 e) Un modèle de ML entraîné pour la détection de spam
+
 f) Le bucket S3 où sont stockées les images téléversées
+
 g) Une version de ces images mise en cache sur un CDN
+
 h) Le topic Kafka qui reçoit les événements bruts de clickstream
 ```
 
 ```
 CORRECT_ANSWER_2:
 a) Système de référence — C’est là que les données utilisateur sont écrites EN PREMIER
+
 b) Données dérivées — Copiées depuis PostgreSQL, recréables
+
 c) Données dérivées — Construites à partir de la base des articles, recréables
+
 d) Données dérivées — Calculées à partir des transactions, recréables
+
 e) Données dérivées — Entraîné sur un jeu de données étiqueté, peut être ré-entraîné
+
 f) Système de référence — C’est là que se trouvent les images d’origine
+
 g) Données dérivées — Copiées depuis S3, recréables
+
 h) C’est nuancé : si Kafka est le PREMIER endroit où les événements sont écrits
    (avant toute base de données), alors c’EST le système de référence pour ces
    événements. Si Kafka reçoit des événements écrits d’abord ailleurs,

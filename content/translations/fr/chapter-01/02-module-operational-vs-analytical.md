@@ -110,14 +110,19 @@ QUESTION_2:
 Pour chaque requête ci-dessous, classez-la en OLTP ou OLAP et expliquez pourquoi :
 
 a) SELECT * FROM users WHERE id = 42;
+
 b) SELECT region, AVG(order_total) FROM orders 
    WHERE created_at >= '2025-01-01' GROUP BY region;
+
 c) UPDATE products SET stock = stock - 1 WHERE id = 789;
+
 d) SELECT product_category, COUNT(*) as purchase_count 
    FROM orders JOIN products ON orders.product_id = products.id 
    WHERE orders.created_at BETWEEN '2024-01-01' AND '2025-01-01'
    GROUP BY product_category ORDER BY purchase_count DESC LIMIT 10;
+
 e) INSERT INTO orders (user_id, product_id, amount) VALUES (42, 789, 29.99);
+
 f) SELECT u.country, COUNT(DISTINCT u.id) as active_users
    FROM users u JOIN sessions s ON u.id = s.user_id
    WHERE s.last_active >= NOW() - INTERVAL '30 days'
@@ -318,22 +323,32 @@ QUESTION:
 Votre entreprise dispose de ces systèmes. Classez chacun comme opérationnel ou analytique :
 
 a) La base PostgreSQL qui alimente le parcours de paiement
+
 b) Un entrepôt de données Snowflake utilisé par l’équipe finance
+
 c) Un cluster Redis qui met en cache les sessions utilisateur
+
 d) Un cluster ClickHouse affichant des tableaux de bord de ventes en temps réel sur la TV du bureau
+
 e) La base MongoDB qui stocke les préférences utilisateur
+
 f) Une tâche Spark nocturne qui calcule la valeur vie client (customer lifetime value)
 ```
 
 ```
 CORRECT_ANSWER:
 a) OPÉRATIONNEL — sert les utilisateurs finaux, charge OLTP, lecture/écriture
+
 b) ANALYTIQUE — utilisé par une équipe interne, charge OLAP, principalement en lecture
+
 c) OPÉRATIONNEL — sert les utilisateurs finaux (gestion de session), cache à faible latence
+
 d) C’est un cas HYBRIDE — analytique temps réel (analytique produit).
    Il exécute des requêtes ANALYTIQUES mais sert un objectif opérationnel.
    ClickHouse est conçu pour ce cas d’usage « OLAP temps réel ».
+
 e) OPÉRATIONNEL — sert les utilisateurs finaux, stocke un état modifiable, charge OLTP
+
 f) ANALYTIQUE — traitement par lots, agrégation, pas destiné aux utilisateurs
 
 GRADING_RUBRIC:

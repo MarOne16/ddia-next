@@ -352,11 +352,14 @@ CORRECT_ANSWER:
    - Envisager la supervision intégrée de Kafka Connect
 
 4. PRIORITÉ (quoi corriger en premier) :
+
    a) Cache Redis — à corriger EN PREMIER car il affecte directement l’expérience
       utilisateur (les nouveaux utilisateurs ne peuvent pas se connecter si leur profil n’est pas
       en cache, même si idéalement un défaut de cache retombe sur PostgreSQL)
+
    b) Elasticsearch — à corriger EN DEUXIÈME car la fonctionnalité de recherche est
       dégradée (nouveaux utilisateurs et produits introuvables)
+
    c) Snowflake — à corriger EN DERNIER car l’analytique tolère un délai
       (les analystes ne remarqueront un trou de 6 heures qu’avec leurs rapports du matin)
 
@@ -428,6 +431,7 @@ LE PARCOURS COMPLET DES DONNÉES :
    - Cela déclenche le flux de données ASYNCHRONE
 
 6. CONSOMMATEURS TEMPS RÉEL (traitement de flux) :
+
    a) Service de détection de fraude
       - Consomme l’événement en temps réel
       - Vérifie des schémas (montant inhabituel, nouvel appareil, achats rapprochés)
@@ -509,10 +513,14 @@ une application de suivi de la santé mentale. Vous collectez :
 - Des données de sommeil (via l’intégration d’objets connectés)
 
 L’équipe produit veut :
+
 a) Construire une fonctionnalité d’IA qui détecte les signes précoces de dépression en
    analysant les tendances d’humeur + le texte du journal + les schémas de sommeil
+
 b) Conserver toutes les données pendant 10 ans pour de la recherche longitudinale en santé
+
 c) Vendre des enseignements anonymisés et agrégés à des laboratoires pharmaceutiques
+
 d) Se conformer au RGPD et à HIPAA (réglementation américaine sur les données de santé)
 
 Analysez cela sous TOUS les angles couverts dans le chapitre 1 :

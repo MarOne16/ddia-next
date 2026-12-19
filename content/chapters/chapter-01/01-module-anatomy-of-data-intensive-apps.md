@@ -100,9 +100,13 @@ You're building a social media platform (think Twitter/X). Map each of
 these features to the building block(s) you'd need:
 
 a) User posts a tweet → which building block(s)?
+
 b) User searches for tweets about "AI" → which building block(s)?
+
 c) User sees their timeline (tweets from people they follow) → which building block(s)?
+
 d) The "Trending Topics" sidebar → which building block(s)?
+
 e) "You might like to follow..." recommendations → which building block(s)?
 
 Explain your reasoning for each.

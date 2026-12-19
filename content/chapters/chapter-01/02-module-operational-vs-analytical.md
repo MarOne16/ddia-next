@@ -110,14 +110,19 @@ QUESTION_2:
 For each query below, classify it as OLTP or OLAP and explain why:
 
 a) SELECT * FROM users WHERE id = 42;
+
 b) SELECT region, AVG(order_total) FROM orders 
    WHERE created_at >= '2025-01-01' GROUP BY region;
+
 c) UPDATE products SET stock = stock - 1 WHERE id = 789;
+
 d) SELECT product_category, COUNT(*) as purchase_count 
    FROM orders JOIN products ON orders.product_id = products.id 
    WHERE orders.created_at BETWEEN '2024-01-01' AND '2025-01-01'
    GROUP BY product_category ORDER BY purchase_count DESC LIMIT 10;
+
 e) INSERT INTO orders (user_id, product_id, amount) VALUES (42, 789, 29.99);
+
 f) SELECT u.country, COUNT(DISTINCT u.id) as active_users
    FROM users u JOIN sessions s ON u.id = s.user_id
    WHERE s.last_active >= NOW() - INTERVAL '30 days'
@@ -318,22 +323,32 @@ QUESTION:
 Your company has these systems. Classify each as Operational or Analytical:
 
 a) The PostgreSQL database powering the checkout flow
+
 b) A Snowflake data warehouse used by the finance team
+
 c) A Redis cluster caching user sessions
+
 d) A ClickHouse cluster showing real-time sales dashboards on the office TV
+
 e) The MongoDB database storing user preferences
+
 f) A Spark job that runs nightly to calculate customer lifetime value
 ```
 
 ```
 CORRECT_ANSWER:
 a) OPERATIONAL — serves end users, OLTP workload, read/write
+
 b) ANALYTICAL — used by internal team, OLAP workload, read-mostly
+
 c) OPERATIONAL — serves end users (session management), low-latency cache
+
 d) This is a HYBRID case — real-time analytics (product analytics). 
    It runs ANALYTICAL queries but serves an operational purpose. 
    ClickHouse is designed for this "real-time OLAP" use case.
+
 e) OPERATIONAL — serves end users, stores mutable state, OLTP workload
+
 f) ANALYTICAL — batch processing, aggregation, not user-facing
 
 GRADING_RUBRIC:

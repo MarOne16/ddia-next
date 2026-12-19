@@ -432,14 +432,23 @@ Termes : ETL, ELT, entrepôt de données, lac de données, reverse ETL, OLTP, OL
 pipeline de données, silo de données
 
 Définitions :
+
 a) Une base analytique centralisée avec un schéma structuré
+
 b) Des données présentes dans un système opérationnel mais inaccessibles aux autres
+
 c) Extraire les données, les transformer en externe, puis les charger dans l’entrepôt
+
 d) Prendre les résultats analytiques et les réinjecter dans les systèmes opérationnels
+
 e) Online Transaction Processing (requêtes ponctuelles, faible latence)
+
 f) Un dépôt stockant des données brutes dans n’importe quel format sans schéma imposé
+
 g) Extraire les données, les charger brutes dans l’entrepôt, puis les transformer en SQL
+
 h) Online Analytical Processing (agrégations, requêtes complexes)
+
 i) Le processus automatisé de déplacement des données entre systèmes
 ```
 

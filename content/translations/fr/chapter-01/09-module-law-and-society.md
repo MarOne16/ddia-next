@@ -67,9 +67,12 @@ CORRECT_ANSWER_1:
    d’événements, dont 50 appartiennent à Alice).
 
    Options :
+
    a) Réécrire des fichiers entiers sans les événements d’Alice (coûteux, lent)
+
    b) Utiliser un format respectueux de la vie privée avec un chiffrement par utilisateur → supprimer
       la clé de chiffrement d’Alice (crypto-shredding)
+
    c) Tenir un « manifeste de suppression » et filtrer au moment de la requête
 
    Défi : cela peut nécessiter de réécrire des TÉRAOCTETS de données.
@@ -88,9 +91,13 @@ CORRECT_ANSWER_1:
    supprimer un message précis au milieu d’un topic.
 
    Options :
+
    a) Attendre l’expiration de la rétention (mais cela peut prendre des mois/années)
+
    b) Utiliser la compaction de log avec des enregistrements tombstone
+
    c) Chiffrer par utilisateur et supprimer la clé (crypto-shredding)
+
    d) Réécrire tout le topic sans les événements d’Alice (extrêmement
       coûteux et risqué en exploitation)
 
@@ -102,8 +109,11 @@ CORRECT_ANSWER_1:
    contribution sans tout ré-entraîner depuis zéro ?
 
    Options :
+
    a) Ré-entraîner le modèle sans les données d’Alice (coûteux mais complet)
+
    b) Utiliser des techniques de « machine unlearning » (domaine de recherche, pas prêt pour la production)
+
    c) Soutenir que les poids du modèle ne constituent pas des « données personnelles »
       (juridiquement incertain)
 
@@ -111,9 +121,12 @@ CORRECT_ANSWER_1:
 
 8. Bandes de sauvegarde — MODÉRÉ À DIFFICILE
    Options :
+
    a) Tenir un « manifeste de suppression » — lors d’une restauration,
       appliquer les suppressions avant que les données ne deviennent accessibles
+
    b) Chiffrer par utilisateur et détruire les clés (crypto-shredding)
+
    c) Accepter que la suppression dans les sauvegardes n’est pas faisable et s’appuyer sur
       les politiques de rétention (les sauvegardes expirent après 2 ans)
 
@@ -277,16 +290,21 @@ CORRECT_ANSWER_3:
    - « Des données que vous n’avez pas ne peuvent pas faire l’objet d’une réquisition. »
 
 3. Décisions d’architecture pour protéger les utilisatrices :
+
    a) ARCHITECTURE LOCAL-FIRST : stocker les données sensibles uniquement sur l’appareil de
       l’utilisatrice. Ne synchroniser vers le cloud que des données chiffrées, pour la sauvegarde, avec
       des clés détenues uniquement par l’utilisatrice.
+
    b) CHIFFREMENT DE BOUT EN BOUT : même si vous stockez des données sur vos serveurs,
       chiffrez-les de sorte que seule l’utilisatrice puisse les déchiffrer. Vous ne pouvez littéralement
       pas répondre à une réquisition, car vous ne pouvez pas lire les données.
+
    c) MINIMISATION DES DONNÉES PAR DÉFAUT : ne pas collecter de données inutiles
       aux fonctionnalités essentielles du produit.
+
    d) PSEUDONYMISATION : utiliser des identifiants aléatoires plutôt que des adresses e-mail.
       Même si les données sont réquisitionnées, elles ne peuvent pas être reliées à une personne.
+
    e) PAS D’ANALYTIQUE CÔTÉ SERVEUR : si vous devez faire de l’analytique, faites-la sur
       des données agrégées et anonymisées qui ne peuvent pas être reliées à des individus.
 
