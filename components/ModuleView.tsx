@@ -90,6 +90,8 @@ export function ModuleView({
   };
 
   // Walk the parts in order: everything after the first unanswered question is locked.
+  // In dev, nothing is locked so content can be reviewed without answering every question.
+  const devUnlocked = process.env.NODE_ENV === "development";
   let gateOpen = true;
   const base = href(`/chapter/${module.chapterId}`);
   const prevHref = module.prevId ? `${base}/module/${module.prevId}` : base;
@@ -173,7 +175,7 @@ export function ModuleView({
                   );
                 }
                 const saved = progress.answers[answerKey(module.chapterId, module.id, part.id)];
-                if (!saved && gateOpen) gateOpen = false;
+                if (!saved && gateOpen && !devUnlocked) gateOpen = false;
                 return (
                   <QuestionCard
                     key={part.id}
