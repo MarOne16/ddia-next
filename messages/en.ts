@@ -41,7 +41,7 @@ const en = {
     chapterOverview: "Chapter overview",
     soon: "Soon",
     aiOffTitle: "AI feedback is off.",
-    aiOffBefore: "Add a free Gemini key to",
+    aiOffBefore: "Add an OpenRouter API key to",
     aiOffAfter: "to get scored feedback. You'll still see the reference answers.",
     toggleTheme: "Toggle dark mode",
     language: "Language",
@@ -195,7 +195,7 @@ const en = {
     tooShort: "Answers need at least {min} characters.",
     tooLong: "That answer is too long.",
     unknownQuestion: "Unknown question.",
-    noKey: "Add a free Gemini API key (aistudio.google.com/apikey) to .env.local to get AI feedback.",
+    noKey: "Add an OpenRouter API key (openrouter.ai/keys) to .env.local to get AI feedback.",
     failed: "AI feedback is unavailable right now. Showing the reference answer.",
   },
 };

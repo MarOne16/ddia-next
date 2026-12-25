@@ -10,7 +10,6 @@
     "check:translations": "node scripts/check-translations.mjs"
   },
   "dependencies": {
-    "@google/genai": "^3.8.0",
     "canvas-confetti": "^1.9.4",
     "dompurify": "^3.5.1",
     "highlight.js": "^11.12.0",

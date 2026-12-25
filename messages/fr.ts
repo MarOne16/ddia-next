@@ -42,7 +42,7 @@ const fr: Messages = {
     chapterOverview: "Présentation du chapitre",
     soon: "Bientôt",
     aiOffTitle: "Le retour par IA est désactivé.",
-    aiOffBefore: "Ajoutez une clé Gemini gratuite dans",
+    aiOffBefore: "Ajoutez une clé API OpenRouter dans",
     aiOffAfter: "pour obtenir un retour noté. Les réponses de référence restent visibles.",
     toggleTheme: "Basculer le mode sombre",
     language: "Langue",
@@ -202,7 +202,7 @@ const fr: Messages = {
     tooShort: "Les réponses doivent contenir au moins {min} caractères.",
     tooLong: "Cette réponse est trop longue.",
     unknownQuestion: "Question inconnue.",
-    noKey: "Ajoutez une clé API Gemini gratuite (aistudio.google.com/apikey) dans .env.local pour obtenir un retour par IA.",
+    noKey: "Ajoutez une clé API OpenRouter (openrouter.ai/keys) dans .env.local pour obtenir un retour par IA.",
     failed: "Le retour par IA est indisponible pour le moment. Voici la réponse de référence.",
   },
 };
