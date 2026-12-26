@@ -320,7 +320,7 @@ export function allModuleParams() {
 }
 
 export function aiConfigured(): boolean {
-  const key = (process.env.GEMINI_API_KEY ?? "").trim();
+  const key = (process.env.OPENROUTER_API_KEY ?? "").trim();
   return key.length > 20 && !key.includes("...");
 }
 

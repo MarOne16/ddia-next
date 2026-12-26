@@ -42,7 +42,7 @@ const ar: Messages = {
     chapterOverview: "نظرة عامة على الفصل",
     soon: "قريبًا",
     aiOffTitle: "التقييم بالذكاء الاصطناعي متوقف.",
-    aiOffBefore: "أضف مفتاح Gemini مجانيًا إلى",
+    aiOffBefore: "أضف مفتاح OpenRouter API إلى",
     aiOffAfter: "للحصول على تقييم بالدرجات. ستظل الإجابات المرجعية متاحة.",
     toggleTheme: "تبديل الوضع الداكن",
     language: "اللغة",
@@ -209,7 +209,7 @@ const ar: Messages = {
     tooShort: "يجب أن تحتوي الإجابة على {min} حرفًا على الأقل.",
     tooLong: "هذه الإجابة طويلة جدًا.",
     unknownQuestion: "سؤال غير معروف.",
-    noKey: "أضف مفتاح Gemini API مجانيًا (aistudio.google.com/apikey) إلى ‎.env.local للحصول على تقييم بالذكاء الاصطناعي.",
+    noKey: "أضف مفتاح OpenRouter API (openrouter.ai/keys) إلى ‎.env.local للحصول على تقييم بالذكاء الاصطناعي.",
     failed: "التقييم بالذكاء الاصطناعي غير متاح حاليًا. إليك الإجابة المرجعية.",
   },
 };

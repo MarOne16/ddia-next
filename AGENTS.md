@@ -85,7 +85,7 @@ module on what the book actually says. Never invent claims and attribute them to
   - Number the `🤔 YOUR TURN` questions `QUESTION_1`, `QUESTION_2`, … in order. Quiz and
     assessment questions use a bare `QUESTION:` / `CORRECT_ANSWER:` (they get auto ids).
   - Every question needs a `CORRECT_ANSWER` block right after it. `GRADING_RUBRIC:` goes inside the
-    answer block. The grader (`lib/grader.ts`) sends the prompt, answer and rubric to Gemini.
+    answer block. The grader (`lib/grader.ts`) sends the prompt, answer and rubric to an LLM through OpenRouter.
   - Content after a question stays locked until it's answered, so put the explanation *after* the
     question it reveals.
   - Answers are saved per `chapter/module/QUESTION_ID`. Never renumber the questions of a chapter
