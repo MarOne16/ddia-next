@@ -57,6 +57,12 @@ export function Shell({
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[284px_minmax(0,1fr)]">
+      <a
+        href="#main"
+        className="fixed start-3 top-3 z-[90] -translate-y-20 rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent shadow-pop transition focus:translate-y-0"
+      >
+        {m.shell.skipToContent}
+      </a>
       <GameBoot nav={nav} />
       <RewardLayer />
       <Sidebar nav={nav} open={open} onClose={() => setOpen(false)} />
@@ -74,8 +80,8 @@ export function Shell({
           </button>
           <nav aria-label={m.shell.breadcrumb} className="flex min-w-0 flex-1 items-center gap-1.5 text-[13.5px] text-subtle">
             {crumbs.map((c, i) => (
-              <span key={i} className={cx("flex min-w-0 items-center gap-1.5", i < crumbs.length - 2 && "max-sm:hidden")}>
-                {i > 0 && <ForwardChevron className="size-3.5 flex-none text-line-strong" />}
+              <span key={i} className={cx("flex min-w-0 items-center gap-1.5", i < crumbs.length - 1 && "max-sm:hidden", i < crumbs.length - 2 && "max-md:hidden")}>
+                {i > 0 && <ForwardChevron className="size-3.5 flex-none text-line-strong max-sm:hidden" aria-hidden />}
                 {c.href ? (
                   <Link href={c.href} className="truncate text-muted hover:text-fg">
                     {c.label}
@@ -123,7 +129,7 @@ export function Shell({
             wide ? "max-w-[944px]" : "max-w-[1060px] xl:grid-cols-[minmax(0,720px)_220px]",
           )}
         >
-          <main id="main" className={cx("min-w-0", !wide && "mx-auto w-full max-w-[720px] xl:mx-0")}>
+          <main id="main" tabIndex={-1} className={cx("min-w-0 focus:outline-none", !wide && "mx-auto w-full max-w-[720px] xl:mx-0")}>
             {children}
           </main>
           {rail && <aside className="hidden xl:block">{rail}</aside>}

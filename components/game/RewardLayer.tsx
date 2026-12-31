@@ -121,7 +121,14 @@ function LevelUpDialog({ level, title, onClose }: { level: number; title: string
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     button.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      // The dialog has one control: keep keyboard focus on it while it's open.
+      if (e.key === "Tab") {
+        e.preventDefault();
+        button.current?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);

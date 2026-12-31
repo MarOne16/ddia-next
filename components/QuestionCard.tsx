@@ -169,7 +169,7 @@ export function QuestionCard({
         </>
       ) : (
         saved && (
-          <div dir="auto" className="rounded-xl bg-surface-2 px-3.5 py-3 text-[14.5px] whitespace-pre-wrap text-muted">
+          <div dir="auto" className="rounded-xl bg-surface-2 px-3.5 py-3 text-[14.5px] whitespace-pre-wrap [overflow-wrap:anywhere] text-muted">
             {saved.answer}
           </div>
         )

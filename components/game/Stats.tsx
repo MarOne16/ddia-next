@@ -117,8 +117,8 @@ export function HeaderStats({ game }: { game: GameState | null }) {
       className="flex h-9 items-center gap-1 rounded-full border-2 border-line bg-surface px-1 text-[13px] font-bold tabular-nums hover:border-line-strong"
       aria-label={`${plural(m.game.streakDays, s.current)}, ${t(m.game.level, { n: info.level })}, ${t(m.game.xp, { n: game.xp })}`}
     >
-      <span className={cx("flex items-center gap-1 rounded-full px-2 py-0.5", s.current > 0 ? "text-coral" : "text-subtle")}>
-        <Flame className="size-4" aria-hidden /> {s.current}
+      <span className="flex items-center gap-1 rounded-full px-2 py-0.5 text-fg">
+        <Flame className={cx("size-4", s.current > 0 ? "text-coral" : "text-subtle")} aria-hidden /> {s.current}
       </span>
       <span className="flex items-center gap-1 rounded-full bg-xp-soft px-2 py-0.5 text-xp-ink">
         <Zap className="size-4" aria-hidden /> {info.level}
