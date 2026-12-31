@@ -45,7 +45,7 @@ export type Totals = {
   bestStreak: number;
 };
 
-export type Settings = { sound: boolean; nickname: string };
+export type Settings = { sound: boolean; nickname: string; noticeDismissed: boolean };
 
 export type GameState = {
   version: typeof GAME.version;
@@ -109,7 +109,7 @@ export const defaultState = (): GameState => ({
   locales: [],
   badges: {},
   runs: {},
-  settings: { sound: false, nickname: "" },
+  settings: { sound: false, nickname: "", noticeDismissed: false },
   backfilled: false,
 });
 
@@ -197,7 +197,7 @@ export function sanitize(raw: unknown): GameState {
     locales: strings(raw.locales, 10),
     badges: entries(raw.badges, (at) => (isIso(at) ? at : null)),
     runs: entries(raw.runs, readRuns),
-    settings: { sound: settings.sound === true, nickname },
+    settings: { sound: settings.sound === true, nickname, noticeDismissed: settings.noticeDismissed === true },
     backfilled: raw.backfilled === true,
   };
 }

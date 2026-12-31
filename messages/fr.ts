@@ -193,6 +193,21 @@ const fr: Messages = {
     submitFailed: "Impossible d’envoyer votre réponse.",
     networkError: "Erreur réseau. Veuillez réessayer.",
   },
+  beta: {
+    badge: "Bêta",
+    notice: "Vos réussites sont enregistrées uniquement dans ce navigateur. Effacer ses données les supprimera.",
+    unavailable: "Ce navigateur bloque le stockage : votre progression ne dure que jusqu'à la fermeture de cet onglet.",
+    full: "Le stockage de ce navigateur est plein : la nouvelle progression risque de ne pas être enregistrée. Exportez une sauvegarde dans les Réglages.",
+    dismiss: "Masquer",
+    settings: "Réglages",
+  },
+  states: {
+    errorTitle: "Oups, cette page s'est pris les pieds dans un câble",
+    errorBody: "Un problème est survenu pendant le chargement. Votre progression est en sécurité dans ce navigateur.",
+    retry: "Réessayer",
+    home: "Retour à l'accueil",
+    loading: "Chargement…",
+  },
   notFound: {
     title: "Page introuvable",
     back: "Retour à l’accueil",

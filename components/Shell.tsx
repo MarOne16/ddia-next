@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, Info, Languages, Layers, Menu, X } from "lucide-react";
+import { Check, Info, Languages, Menu, X } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, hasLocale, switchLocalePath } from "@/lib/i18n";
 import { moduleStats, overallStats, streak, useProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
+import { BetaBadge, BetaNotice } from "./game/Beta";
+import { Mascot } from "./game/Mascot";
 import { HelpButton } from "./HelpDialog";
 import { useI18n } from "./I18nProvider";
 import { DisclosureChevron, ForwardChevron, ProgressBar, ThemeToggle, cx, iconButton } from "./ui";
@@ -87,6 +89,8 @@ export function Shell({
             </div>
           )}
         </header>
+
+        <BetaNotice />
 
         {!aiConfigured && (
           <div className="mx-4 mt-4 flex items-start gap-2.5 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-[13.5px] sm:mx-6">
@@ -175,11 +179,11 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
       >
         <div className="flex items-center justify-between">
           <Link href={href("/")} className="flex items-center gap-2.5 rounded-lg px-2 py-1">
-            <span className="grid size-8 place-items-center rounded-lg bg-accent text-on-accent">
-              <Layers className="size-[18px]" strokeWidth={2.4} />
-            </span>
+            <Mascot size={38} className="-my-1" />
             <span className="leading-tight">
-              <strong className="block text-sm font-semibold">{m.shell.brand}</strong>
+              <strong className="flex items-center gap-1.5 font-display text-[15px] font-bold">
+                {m.shell.brand} <BetaBadge />
+              </strong>
               <small className="text-xs text-subtle">{m.shell.tagline}</small>
             </span>
           </Link>
@@ -250,7 +254,7 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
                             className={cx(
                               "grid size-[18px] flex-none place-items-center rounded-full border-[1.5px] text-[10px] font-semibold",
                               s.complete
-                                ? "border-success bg-success text-white"
+                                ? "border-success bg-success text-on-success"
                                 : current
                                   ? "border-accent text-accent-ink"
                                   : "border-line-strong text-subtle",

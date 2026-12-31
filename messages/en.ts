@@ -186,6 +186,21 @@ const en = {
     submitFailed: "Couldn't submit your answer.",
     networkError: "Network error. Please try again.",
   },
+  beta: {
+    badge: "Beta",
+    notice: "Your achievements are saved only in this browser. Clearing its data will erase them.",
+    unavailable: "This browser is blocking storage, so your progress lasts only until you close this tab.",
+    full: "This browser's storage is full, so new progress may not be saved. Export a backup in Settings.",
+    dismiss: "Dismiss",
+    settings: "Settings",
+  },
+  states: {
+    errorTitle: "Oops, this page tripped over a cable",
+    errorBody: "Something went wrong while loading it. Your progress is safe in this browser.",
+    retry: "Try again",
+    home: "Back home",
+    loading: "Loading…",
+  },
   notFound: {
     title: "Page not found",
     back: "Back home",
