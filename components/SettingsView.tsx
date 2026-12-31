@@ -1,12 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
-import { AlertTriangle, Volume2, VolumeX } from "lucide-react";
+import { useId, useRef, useState } from "react";
+import { AlertTriangle, Download, Upload, Volume2, VolumeX } from "lucide-react";
 import { GAME } from "@/lib/game/config";
 import { sanitizeNickname } from "@/lib/game/challenge";
-import { resetGame, updateSettings, useGame } from "@/lib/game/client";
+import { makeBackup, parseBackup, type ImportResult } from "@/lib/game/backup";
+import { gameStore, replaceGame, resetGame, updateSettings, useGame } from "@/lib/game/client";
+import { localDay } from "@/lib/game/dates";
 import { playSound } from "@/lib/game/sound";
-import { resetProgress } from "@/lib/progress";
+import { progressStore, replaceProgress, resetProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
 import { Mascot } from "./game/Mascot";
 import { useI18n } from "./I18nProvider";
@@ -20,6 +22,40 @@ export function SettingsView({ nav, aiConfigured }: { nav: ChapterNav[]; aiConfi
   const nicknameId = useId();
   const [confirming, setConfirming] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<Extract<ImportResult, { ok: true }> | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+
+  const exportBackup = () => {
+    const backup = makeBackup(gameStore.load(), progressStore.load(), new Date());
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ddia-progress-${localDay()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus(s.exported);
+  };
+
+  const onFile = async (file: File | undefined) => {
+    setImportError(null);
+    setPending(null);
+    setStatus(null);
+    if (!file) return;
+    const result = parseBackup(await file.text());
+    if (result.ok) setPending(result);
+    else setImportError(s.importErrors[result.error]);
+    if (fileInput.current) fileInput.current.value = "";
+  };
+
+  const confirmImport = () => {
+    if (!pending) return;
+    replaceProgress(pending.progress);
+    replaceGame(pending.game);
+    setPending(null);
+    setStatus(s.imported);
+  };
 
   const reset = () => {
     resetProgress();
@@ -120,6 +156,54 @@ export function SettingsView({ nav, aiConfigured }: { nav: ChapterNav[]; aiConfi
         <h2 id="data" className="mb-4 font-display text-xl font-bold">
           {s.data}
         </h2>
+        <div className="mb-4 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border-2 border-line p-4">
+            <p className="font-semibold">{s.exportTitle}</p>
+            <p className="mb-3 text-[13.5px] text-muted">{s.exportHelp}</p>
+            <Button variant="ghost" onClick={exportBackup}>
+              <Download className="size-4" aria-hidden /> {s.export}
+            </Button>
+          </div>
+          <div className="rounded-2xl border-2 border-line p-4">
+            <p className="font-semibold">{s.importTitle}</p>
+            <p className="mb-3 text-[13.5px] text-muted">{s.importHelp}</p>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              id="import-file"
+              onChange={(e) => onFile(e.target.files?.[0])}
+            />
+            <Button variant="ghost" onClick={() => fileInput.current?.click()}>
+              <Upload className="size-4" aria-hidden /> {s.import}
+            </Button>
+            {importError && (
+              <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl border-2 border-danger/30 bg-danger-soft px-3 py-2 text-sm">
+                <AlertTriangle className="mt-0.5 size-4 flex-none text-danger" aria-hidden /> {importError}
+              </p>
+            )}
+            {pending && (
+              <div role="alertdialog" aria-labelledby="import-q" className="mt-3 flex flex-col gap-3 rounded-xl bg-surface-2 p-3">
+                <p id="import-q" className="text-sm">
+                  {t(s.importPreview, {
+                    xp: pending.game.xp,
+                    answers: Object.keys(pending.progress.answers).length,
+                    badges: Object.keys(pending.game.badges).length,
+                  })}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={confirmImport} autoFocus>
+                    {s.importConfirm}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setPending(null)}>
+                    {s.cancel}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
         <div className="rounded-2xl border-2 border-danger/30 bg-danger-soft p-4">
           <p className="font-semibold">{s.reset}</p>
           <p className="mb-3 text-[13.5px] text-muted">{s.resetHelp}</p>
