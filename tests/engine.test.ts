@@ -177,3 +177,23 @@ test("unknown modules in old answers are skipped", () => {
   const s = backfill(defaultState(), [{ key: "chapter-99/01/QUESTION_1", score: 5, answeredAt: "2026-11-02T10:00:00Z" }], [mod()], []);
   assert.equal(s.xp, 0);
 });
+
+test("quest counters: quiz answers count once per question per day, improvements count when a score rises", () => {
+  const { state } = play([
+    answer("QUESTION_AUTO_3", 2),
+    answer("QUESTION_AUTO_3", 3),
+    answer("QUESTION_AUTO_3", 3),
+    answer("QUESTION_1", 4),
+  ]);
+  const day = state.days["2026-12-16"];
+  assert.equal(day.quiz, 1);
+  assert.equal(day.qs.length, 2);
+  assert.equal(day.improve, 1);
+});
+
+test("questProgress is capped at the target", async () => {
+  const { questProgress } = await import("../lib/game/quests.ts");
+  const { emptyDay } = await import("../lib/game/state.ts");
+  const day = { ...emptyDay(), xp: 500 };
+  assert.equal(questProgress({ id: "xp-40", kind: "xp", target: 40 }, day), 40);
+});

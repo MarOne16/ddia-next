@@ -1,3 +1,4 @@
+import type { BadgeId } from "@/lib/game/config";
 import type { Reward } from "@/lib/game/engine";
 import { titleIndex } from "@/lib/game/levels";
 import { fmt } from "@/lib/i18n";
@@ -26,7 +27,7 @@ export function rewardText(m: Messages, r: Reward): string {
     case "quest":
       return fmt(t.quest, { xp: r.xp });
     case "badge":
-      return fmt(t.badge, { name: r.badgeId });
+      return fmt(t.badge, { name: m.game.badges[r.badgeId as BadgeId]?.name ?? r.badgeId });
     case "replay":
       return fmt(t.replay, { xp: r.xp });
     case "level":

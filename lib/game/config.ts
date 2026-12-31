@@ -129,7 +129,7 @@ export type BadgeMetric =
   | "challengesSent";
 
 /** Badges. Names and descriptions live in messages/*.ts → game.badges[id]. */
-export const BADGES: readonly { id: string; category: BadgeCategory; metric: BadgeMetric; target: number; icon: string }[] = [
+export const BADGES = [
   // Consistency
   { id: "streak-3", category: "consistency", metric: "bestStreak", target: 3, icon: "🔥" },
   { id: "streak-7", category: "consistency", metric: "bestStreak", target: 7, icon: "📅" },
@@ -152,4 +152,6 @@ export const BADGES: readonly { id: string; category: BadgeCategory; metric: Bad
   { id: "book-5", category: "exploration", metric: "bookOpens", target: 5, icon: "📚" },
   { id: "polyglot", category: "exploration", metric: "locales", target: 2, icon: "🌍" },
   { id: "challenger", category: "exploration", metric: "challengesSent", target: 1, icon: "🤝" },
-];
+] as const satisfies readonly { id: string; category: BadgeCategory; metric: BadgeMetric; target: number; icon: string }[];
+
+export type BadgeId = (typeof BADGES)[number]["id"];
