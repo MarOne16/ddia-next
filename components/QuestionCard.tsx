@@ -3,10 +3,15 @@
 import { useMemo, useRef, useState } from "react";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import { Lock, RotateCcw } from "lucide-react";
+import { AlertCircle, Check, Lock, RotateCcw, Sprout, Zap } from "lucide-react";
+import { dispatch } from "@/lib/game/client";
+import type { ModuleInfo, Reward } from "@/lib/game/engine";
 import { answerKey, saveAnswer, type SavedAnswer } from "@/lib/progress";
+import { GAME } from "@/lib/game/config";
 import type { GradeResult } from "@/lib/types";
 import { useI18n } from "./I18nProvider";
+import { rewardText } from "./game/rewardText";
+import { Mascot } from "./game/Mascot";
 import { Button, DisclosureChevron, Tag, cx } from "./ui";
 
 const MIN = 50;
@@ -18,37 +23,36 @@ function Markdown({ text, className }: { text: string; className?: string }) {
 }
 
 export function QuestionCard({
-  chapterId,
-  moduleId,
+  module,
   id,
   number,
   promptHtml,
   kicker,
   saved,
   locked,
-  onError,
 }: {
-  chapterId: string;
-  moduleId: string;
+  module: ModuleInfo;
   id: string;
   number: number;
   promptHtml: string;
   kicker: string;
   saved: SavedAnswer | undefined;
   locked: boolean;
-  onError: (message: string) => void;
 }) {
   const { m, t, locale } = useI18n();
   const q = m.question;
   const [draft, setDraft] = useState(saved?.answer ?? "");
   const [editing, setEditing] = useState(!saved);
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [earned, setEarned] = useState<Reward[]>([]);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const length = draft.trim().length;
+  const { chapterId, moduleId } = module;
 
   if (locked) {
     return (
-      <div className="my-6 flex min-h-20 items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-surface-2 px-4 text-[13px] font-medium text-muted">
+      <div className="my-6 flex min-h-20 items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-line-strong bg-surface-2 px-4 text-[13px] font-medium text-muted">
         <Lock className="size-3.5" /> {t(q.locked, { n: number })}
       </div>
     );
@@ -57,6 +61,7 @@ export function QuestionCard({
   const submit = async () => {
     if (length < MIN || pending) return;
     setPending(true);
+    setError(null);
     try {
       const res = await fetch("/api/grade", {
         method: "POST",
@@ -65,15 +70,19 @@ export function QuestionCard({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || q.submitFailed);
+      const result = data as GradeResult;
       saveAnswer(answerKey(chapterId, moduleId, id), {
-        ...(data as GradeResult),
+        ...result,
         answer: draft.trim(),
         answeredAt: new Date().toISOString(),
       });
+      // XP is decided by the pure game rules; the reward ledger makes a double submit harmless.
+      const rewards = dispatch({ type: "answer", module, questionId: id, score: result.score });
+      setEarned(rewards.filter((r) => r.type === "correct" || r.type === "combo" || r.type === "mistake"));
       setEditing(false);
       requestAnimationFrame(() => feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
     } catch (err) {
-      onError(err instanceof Error && err.message ? err.message : q.networkError);
+      setError(err instanceof Error && err.message ? err.message : q.networkError);
     } finally {
       setPending(false);
     }
@@ -84,7 +93,7 @@ export function QuestionCard({
   return (
     <section
       className={cx(
-        "animate-rise my-6 rounded-2xl border bg-surface p-4 shadow-sm transition sm:p-5",
+        "animate-rise my-6 rounded-3xl border-2 bg-surface p-4 shadow-pop transition sm:p-5",
         active ? "border-accent/50 ring-4 ring-accent-soft" : "border-line",
       )}
       aria-labelledby={`${id}-label`}
@@ -122,7 +131,7 @@ export function QuestionCard({
               rows={6}
               dir="auto"
               placeholder={t(q.placeholder, { min: MIN })}
-              className="block min-h-[140px] w-full resize-y rounded-xl border border-line bg-bg px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-subtle focus:border-accent focus:ring-4 focus:ring-accent-soft focus:outline-none disabled:opacity-70"
+              className="block min-h-[140px] w-full resize-y rounded-2xl border-2 border-line bg-bg px-3.5 py-3 text-[15px] leading-relaxed placeholder:text-subtle focus:border-accent focus:ring-4 focus:ring-accent-soft focus:outline-none disabled:opacity-70"
             />
           </label>
           <div className="mt-2 flex items-center gap-2.5">
@@ -166,6 +175,16 @@ export function QuestionCard({
         )
       )}
 
+      {error && !pending && (
+        <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm">
+          <AlertCircle className="size-4 flex-none text-danger" aria-hidden />
+          <span className="min-w-0 flex-1">{error}</span>
+          <Button size="sm" variant="ghost" onClick={submit} disabled={length < MIN}>
+            <RotateCcw className="size-3.5" aria-hidden /> {q.retry}
+          </Button>
+        </div>
+      )}
+
       {pending && (
         <div className="mt-5 flex items-center gap-3.5 border-t border-line pt-5" aria-live="polite">
           <span className="skeleton size-13 flex-none rounded-full" />
@@ -188,7 +207,20 @@ export function QuestionCard({
               </span>
             )}
             <div className="min-w-0 flex-1">
-              {saved.score && <p className="text-sm font-semibold">{q.scoreLabels[saved.score]}</p>}
+              {saved.score && (
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  {saved.score >= GAME.scoring.correctScore ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs text-success">
+                      <Check className="size-3.5" strokeWidth={3} aria-hidden /> {q.correctMark}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-violet-soft px-2 py-0.5 text-xs text-violet">
+                      <Sprout className="size-3.5" aria-hidden /> {q.notYetMark}
+                    </span>
+                  )}
+                  {q.scoreLabels[saved.score]}
+                </p>
+              )}
               {saved.warning && <p className="text-[13px] text-warn">{saved.warning}</p>}
             </div>
             {!editing && (
@@ -197,6 +229,31 @@ export function QuestionCard({
               </Button>
             )}
           </div>
+
+          {earned.some((r) => r.type !== "mistake") && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {earned
+                .filter((r) => r.type !== "mistake")
+                .map((r, i) => (
+                  <span
+                    key={i}
+                    className="animate-pop inline-flex items-center gap-1.5 rounded-full border-2 border-xp/60 bg-xp-soft px-3 py-1 text-[13px] font-bold text-xp-ink"
+                    style={{ animationDelay: `${i * 120}ms` }}
+                  >
+                    <Zap className="size-3.5" aria-hidden /> {rewardText(m, r)}
+                  </span>
+                ))}
+            </div>
+          )}
+          {saved.score !== null && saved.score < GAME.scoring.correctScore && (
+            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-violet-soft px-3.5 py-2.5 text-[14px]">
+              <Mascot mood="oops" size={40} />
+              <span>
+                {earned.find((r) => r.type === "mistake") ? `${rewardText(m, earned.find((r) => r.type === "mistake")!)} ` : ""}
+                {q.keepGoing}
+              </span>
+            </div>
+          )}
 
           {saved.feedback && <Markdown text={saved.feedback} className="mb-4" />}
 
