@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Inter, JetBrains_Mono, Tajawal } from "next/font/google";
+import { Baloo_Bhaijaan_2, Bricolage_Grotesque, Inter, JetBrains_Mono, Tajawal } from "next/font/google";
 import { I18nProvider } from "@/components/I18nProvider";
 import { LOCALES, dirOf, hasLocale } from "@/lib/i18n";
 import { messages } from "@/messages";
@@ -14,6 +14,9 @@ const arabic = Tajawal({
   variable: "--font-arabic",
   preload: false,
 });
+// Display faces for headings: a playful grotesque for Latin scripts, a rounded face for Arabic.
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display-face" });
+const arabicDisplay = Baloo_Bhaijaan_2({ subsets: ["arabic"], variable: "--font-arabic-display", preload: false });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-face" });
 
 export const dynamicParams = false;
@@ -44,7 +47,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       lang={lang}
       dir={dirOf(lang)}
       suppressHydrationWarning
-      className={`${inter.variable} ${arabic.variable} ${mono.variable}`}
+      className={`${inter.variable} ${arabic.variable} ${display.variable} ${arabicDisplay.variable} ${mono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

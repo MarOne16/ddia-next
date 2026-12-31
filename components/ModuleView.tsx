@@ -125,7 +125,7 @@ export function ModuleView({
         <p className="mb-3 text-xs font-semibold tracking-wider text-accent uppercase">
           {t(m.module.moduleOf, { n: module.position, total: moduleCount })}
         </p>
-        <h1 className="mb-4 text-3xl font-bold tracking-tight text-balance sm:text-[36px] sm:leading-tight">
+        <h1 className="font-display mb-4 text-3xl font-bold tracking-tight text-balance sm:text-[36px] sm:leading-tight">
           {module.title}
         </h1>
         <div className="flex flex-wrap gap-2">
@@ -151,7 +151,7 @@ export function ModuleView({
               {section.title && (
                 <header className="mb-4 flex items-center gap-2.5 pt-2">
                   <span className={cx("size-2 flex-none rounded-full", dot[section.style])} aria-hidden />
-                  <h2 className="text-[22px] font-semibold tracking-tight">{section.title}</h2>
+                  <h2 className="font-display text-[22px] font-bold tracking-tight">{section.title}</h2>
                 </header>
               )}
               {section.parts.map((part, i) => {
@@ -199,7 +199,7 @@ export function ModuleView({
               ref={completionRef}
               className="animate-rise mt-12 mb-6 rounded-2xl border border-line bg-surface px-6 py-8 text-center"
             >
-              <span className="mb-3.5 inline-grid size-12 place-items-center rounded-full bg-success text-white">
+              <span className="mb-3.5 inline-grid size-12 place-items-center rounded-full bg-success text-on-success">
                 <Check className="size-6" strokeWidth={3} />
               </span>
               <h2 className="mb-1.5 text-[22px] font-semibold">{m.module.completeTitle}</h2>

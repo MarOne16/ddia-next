@@ -3,52 +3,67 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ── Theme tokens ──────────────────────────────────────────── */
+/* "Lagoon" palette: warm paper, deep teal, honey for XP, coral for energy. All text pairs meet WCAG AA. */
 :root {
-  --bg: #fafaf9;
+  --bg: #fff8ef;
   --surface: #ffffff;
-  --surface-2: #f4f4f2;
-  --surface-3: #e9e9e6;
-  --line: #e6e5e1;
-  --line-strong: #d4d3ce;
-  --fg: #18181b;
-  --muted: #52525b;
-  --subtle: #8a8a93;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eef0ff;
-  --accent-ink: #3730a3;
+  --surface-2: #fbf0e2;
+  --surface-3: #f1e3d0;
+  --line: #ecdcc6;
+  --line-strong: #d9c4a8;
+  --fg: #1e1b2e;
+  --muted: #4a4560;
+  --subtle: #6e6884;
+  --accent: #0b7a72;
+  --accent-hover: #086159;
+  --accent-soft: #dcf2ee;
+  --accent-ink: #065049;
   --on-accent: #ffffff;
-  --success: #059669;
-  --success-soft: #e7f7f0;
-  --warn: #c2410c;
-  --warn-soft: #fdf1e6;
-  --danger: #dc2626;
-  --danger-soft: #fdecec;
-  --violet: #7c3aed;
+  --success: #2b7419;
+  --success-soft: #e5f4dc;
+  --on-success: #ffffff;
+  --warn: #a3480a;
+  --warn-soft: #fdecd9;
+  --danger: #c0352b;
+  --danger-soft: #fde5e1;
+  --violet: #6d3fd1;
+  --violet-soft: #eee7fd;
+  --xp: #f2a900;
+  --xp-soft: #fff1c7;
+  --xp-ink: #6b4500;
+  --coral: #e8553d;
+  --shadow-pop: 0 3px 0 0 color-mix(in srgb, var(--fg) 12%, transparent);
 }
 
 .dark {
-  --bg: #0e0e10;
-  --surface: #161619;
-  --surface-2: #1d1d21;
-  --surface-3: #27272c;
-  --line: #29292f;
-  --line-strong: #3a3a42;
-  --fg: #ededef;
-  --muted: #a8a8b3;
-  --subtle: #70707b;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
-  --accent-soft: rgb(129 140 248 / 0.13);
-  --accent-ink: #c7d2fe;
-  --on-accent: #0e0e10;
-  --success: #34d399;
-  --success-soft: rgb(52 211 153 / 0.12);
-  --warn: #fbbf24;
-  --warn-soft: rgb(251 191 36 / 0.11);
-  --danger: #f87171;
-  --danger-soft: rgb(248 113 113 / 0.12);
-  --violet: #a78bfa;
+  --bg: #13141d;
+  --surface: #1b1d29;
+  --surface-2: #232638;
+  --surface-3: #2d3146;
+  --line: #2e3247;
+  --line-strong: #444a64;
+  --fg: #f4f1e9;
+  --muted: #bcb8cc;
+  --subtle: #9692ab;
+  --accent: #3fd4c4;
+  --accent-hover: #74e2d6;
+  --accent-soft: rgb(63 212 196 / 0.14);
+  --accent-ink: #a9efe7;
+  --on-accent: #062a27;
+  --success: #86d873;
+  --success-soft: rgb(134 216 115 / 0.13);
+  --on-success: #0f1f0a;
+  --warn: #f5b94c;
+  --warn-soft: rgb(245 185 76 / 0.12);
+  --danger: #ff8b7b;
+  --danger-soft: rgb(255 139 123 / 0.13);
+  --violet: #b89dff;
+  --violet-soft: rgb(184 157 255 / 0.14);
+  --xp: #ffc83d;
+  --xp-soft: rgb(255 200 61 / 0.14);
+  --xp-ink: #ffe08a;
+  --coral: #ff7a62;
+  --shadow-pop: 0 3px 0 0 rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -74,6 +89,14 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-on-success: var(--on-success);
+  --color-xp: var(--xp);
+  --color-xp-soft: var(--xp-soft);
+  --color-xp-ink: var(--xp-ink);
+  --color-coral: var(--coral);
+  --shadow-pop: var(--shadow-pop);
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -84,7 +107,11 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(60rem 30rem at 110% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 0%, color-mix(in srgb, var(--xp) 10%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "cv11", "ss01";
@@ -170,6 +197,7 @@ body {
 /* Arabic: letter-spacing breaks joined letters, and it needs a little more line height. */
 :lang(ar) * { letter-spacing: 0 !important; }
 :lang(ar) body { font-family: var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
+:lang(ar) .font-display { font-family: var(--font-arabic-display), var(--font-arabic), ui-sans-serif, system-ui, sans-serif; }
 :lang(ar) .md code { unicode-bidi: isolate; }
 :lang(ar) .md { line-height: 1.9; }
 
@@ -199,7 +227,36 @@ body {
 @keyframes shimmer {
   to { background-position: -200% 0; }
 }
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes float-up {
+  0% { transform: translateY(8px); opacity: 0; }
+  20% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(-10px); opacity: 1; }
+  100% { transform: translateY(-22px); opacity: 0; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
 .animate-rise { animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.animate-pop { animation: pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.animate-float-up { animation: float-up 1600ms ease-out both; }
+.animate-bob { animation: bob 3.2s ease-in-out infinite; }
+.animate-wiggle { animation: wiggle 500ms ease-in-out 2; }
+.animate-pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
 .skeleton {
   background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
   background-size: 200% 100%;
@@ -209,6 +266,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

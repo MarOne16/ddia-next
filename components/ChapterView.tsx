@@ -31,7 +31,7 @@ export function ChapterView({
         <p className="mb-3 text-xs font-semibold tracking-wider text-accent uppercase">
           {t(m.common.chapterN, { n: chapter.number })}
         </p>
-        <h1 className="mb-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{chapter.title}</h1>
+        <h1 className="font-display mb-5 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{chapter.title}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-[220px] max-w-[420px] flex-1">
             <div className="mb-1.5 flex justify-between text-[13px] text-muted">

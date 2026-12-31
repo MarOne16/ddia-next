@@ -27,7 +27,7 @@ export function HomeView({ nav, aiConfigured }: { nav: ChapterNav[]; aiConfigure
     <Shell nav={nav} aiConfigured={aiConfigured} crumbs={[{ label: m.common.home }]} wide>
       <section className="pt-2 pb-10">
         <p className="mb-3 text-xs font-semibold tracking-wider text-accent uppercase">{m.home.kicker}</p>
-        <h1 className="mb-4 text-4xl font-bold tracking-tight text-balance sm:text-[46px] sm:leading-[1.1]">
+        <h1 className="font-display mb-4 text-4xl font-bold tracking-tight text-balance sm:text-[46px] sm:leading-[1.1]">
           {m.home.title}
         </h1>
         <p className="mb-7 max-w-[60ch] text-[17px] text-muted">{m.home.intro}</p>
