@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Moon, Sun, type LucideProps } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { saveTheme } from "@/lib/storage/local";
 import { useI18n } from "./I18nProvider";
 
 export function cx(...classes: (string | false | null | undefined)[]) {
@@ -135,7 +136,7 @@ export function ThemeToggle() {
   const toggle = () => {
     const dark = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("ddia-theme", dark ? "dark" : "light");
+    saveTheme(dark ? "dark" : "light");
   };
   return (
     <button type="button" onClick={toggle} aria-label={m.shell.toggleTheme} className={iconButton}>

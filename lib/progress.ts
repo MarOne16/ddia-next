@@ -1,20 +1,19 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { ChapterNav, GradeResult, ModuleSummary } from "./types";
+import { createLocalStore } from "./storage/local";
+import { EMPTY_PROGRESS as EMPTY, readProgress, type ProgressState, type SavedAnswer } from "./storage/progress-data";
+import type { ChapterNav, ModuleSummary } from "./types";
 
 /* Progress lives in localStorage: no database, nothing to set up. */
 
-export type SavedAnswer = GradeResult & { answer: string; answeredAt: string };
+export type { ProgressState, SavedAnswer } from "./storage/progress-data";
 
-export type ProgressState = {
-  version: 1;
-  answers: Record<string, SavedAnswer>;
-  days: string[]; // YYYY-MM-DD dates with activity, for the streak
-};
-
-const KEY = "ddia-progress-v1";
-const EMPTY: ProgressState = { version: 1, answers: {}, days: [] };
+export const progressStore = createLocalStore<ProgressState>({
+  key: "ddia-progress-v1",
+  defaults: () => EMPTY,
+  read: readProgress,
+});
 
 let state: ProgressState = EMPTY;
 let loaded = false;
@@ -23,36 +22,25 @@ const listeners = new Set<() => void>();
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
-  try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (parsed?.version === 1) state = parsed;
-  } catch {
-    state = EMPTY;
-  }
+  state = progressStore.load();
 }
 
 function commit(next: ProgressState) {
   state = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* storage full or blocked: keep the in-memory copy */
-  }
+  progressStore.save(next); // storage full or blocked: the in-memory copy is kept
   listeners.forEach((l) => l());
 }
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key !== KEY) return;
+  const off = progressStore.onExternalChange(() => {
     loaded = false;
     load();
     listener();
-  };
-  window.addEventListener("storage", onStorage);
+  });
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
+    off();
   };
 }
 
@@ -84,7 +72,13 @@ export function saveAnswer(key: string, saved: SavedAnswer) {
 }
 
 export function resetProgress() {
+  progressStore.reset();
   commit(EMPTY);
+}
+
+/** Replace all progress, e.g. after importing a backup. */
+export function replaceProgress(next: ProgressState) {
+  commit(readProgress(next));
 }
 
 /* ── Derived stats ─────────────────────────────────────────── */
