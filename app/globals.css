@@ -199,6 +199,7 @@ body {
 :lang(ar) body { font-family: var(--font-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif; }
 :lang(ar) .font-display { font-family: var(--font-arabic-display), var(--font-arabic), ui-sans-serif, system-ui, sans-serif; }
 :lang(ar) .md code { unicode-bidi: isolate; }
+[dir="rtl"] { --path-dir: -1; }
 :lang(ar) .md { line-height: 1.9; }
 
 /* highlight.js tokens (dark code blocks in both themes) */
