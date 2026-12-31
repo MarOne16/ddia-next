@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Award, Check, Home, Info, Languages, Menu, Settings, X } from "lucide-react";
+import { Award, Check, Home, Info, Languages, Menu, Settings, Trophy, X } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, hasLocale, switchLocalePath } from "@/lib/i18n";
 import { useGame } from "@/lib/game/client";
 import { levelInfo } from "@/lib/game/levels";
@@ -238,6 +238,7 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
         <nav aria-label={m.shell.mainNav} className="flex flex-col gap-0.5">
           {[
             { to: "/", label: m.shell.navHome, Icon: Home },
+            { to: "/compete", label: m.shell.navCompete, Icon: Trophy },
             { to: "/badges", label: m.shell.navBadges, Icon: Award },
             { to: "/settings", label: m.shell.navSettings, Icon: Settings },
           ].map(({ to, label, Icon }) => (
