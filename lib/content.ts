@@ -146,6 +146,7 @@ function parseModuleFile(filePath: string, chapterId: string, locale: Locale): P
   const sections: Section[] = [];
   const questions: Record<string, QuestionRecord> = {};
   const questionIds: string[] = [];
+  const quizIds: string[] = [];
   let questionCounter = 0;
 
   splitSections(body).forEach((raw, index) => {
@@ -172,6 +173,7 @@ function parseModuleFile(filePath: string, chapterId: string, locale: Locale): P
         pending = { id: qid, prompt: content, correctAnswer: "", rubric: "" };
         questions[qid] = pending;
         questionIds.push(qid);
+        if (style === "quiz") quizIds.push(qid);
         parts.push({
           type: "question",
           id: qid,
@@ -196,6 +198,7 @@ function parseModuleFile(filePath: string, chapterId: string, locale: Locale): P
   });
 
   const minutes = body.match(MINUTES);
+  const isAssessment = sections.some((s) => s.style === "assessment");
 
   return {
     id,
@@ -203,6 +206,8 @@ function parseModuleFile(filePath: string, chapterId: string, locale: Locale): P
     title: title.replace(MODULE_PREFIX, ""),
     position: 0,
     questionIds,
+    quizIds: isAssessment ? questionIds : quizIds,
+    isAssessment,
     estimatedMinutes: minutes ? Number(minutes[1]) : null,
     sections,
     toc: sections
@@ -267,6 +272,8 @@ function summary(m: ParsedModule): ModuleSummary {
     title: m.title,
     position: m.position,
     questionIds: m.questionIds,
+    quizIds: m.quizIds,
+    isAssessment: m.isAssessment,
     estimatedMinutes: m.estimatedMinutes,
   };
 }

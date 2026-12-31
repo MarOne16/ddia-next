@@ -29,6 +29,9 @@ export type ModuleSummary = {
   title: string;
   position: number;
   questionIds: string[];
+  /** Questions of the 🧪 checkpoint quiz; every question for a final assessment. */
+  quizIds: string[];
+  isAssessment: boolean;
   estimatedMinutes: number | null;
 };
 
