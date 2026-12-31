@@ -118,17 +118,6 @@ const ar: Messages = {
       open: "لم تبدأ",
       locked: "مقفلة حاليًا، لكن يمكنك إلقاء نظرة",
     },
-    continue: "تابع: {title}",
-    start: "ابدأ الفصل 1",
-    review: "راجع الفصل 1",
-    yourProgress: "تقدّمك",
-    chapterProgress: "تقدّم الفصل 1",
-    modulesCompleted: "الوحدات المكتملة",
-    questionsAnswered: "الأسئلة المجاب عنها",
-    currentStreak: "السلسلة الحالية",
-    days: plural({ few: " أيام", many: " يومًا", other: " يوم" }),
-    reset: "إعادة ضبط التقدّم",
-    resetConfirm: "هل تريد إعادة ضبط كل التقدّم المحفوظ؟ لا يمكن التراجع عن ذلك.",
     howItWorks: "كيف يعمل",
     steps: [
       {
@@ -141,7 +130,6 @@ const ar: Messages = {
       },
       { title: "قارن وتعلّم", text: "احصل على درجة مع نقاط القوة والثغرات، ثم اطّلع على الإجابة المرجعية." },
     ],
-    chapterOverviewLink: "نظرة عامة على الفصل",
   },
   chapter: {
     modulesComplete: "{done} من {total} وحدات مكتملة",
@@ -149,18 +137,6 @@ const ar: Messages = {
     questions: "{answered}/{total} أسئلة",
     modules: "الوحدات",
     about: "عن هذا الفصل",
-  },
-  moduleList: {
-    prompts: plural({
-      zero: "لا أسئلة",
-      one: "سؤال واحد",
-      two: "سؤالان",
-      few: "{n} أسئلة",
-      many: "{n} سؤالًا",
-      other: "{n} سؤال",
-    }),
-    completed: "مكتملة",
-    notStarted: "لم تبدأ",
   },
   module: {
     bookPages: "الكتاب ص. {pages}",
@@ -170,7 +146,6 @@ const ar: Messages = {
     unlock: "أجب عن السؤال أعلاه لفتح هذا القسم",
     checkpoint: "نقطة تحقق",
     yourTurn: "دورك",
-    completeToast: "اكتملت الوحدة. أحسنت!",
     completeTitle: "اكتملت الوحدة",
     completeBody: plural({
       one: "أجبت عن السؤال الوحيد.",

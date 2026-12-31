@@ -117,17 +117,6 @@ const en = {
       open: "Not started",
       locked: "Locked for now, but you can peek ahead",
     },
-    continue: "Continue: {title}",
-    start: "Start Chapter 1",
-    review: "Review Chapter 1",
-    yourProgress: "Your progress",
-    chapterProgress: "Chapter 1 progress",
-    modulesCompleted: "Modules completed",
-    questionsAnswered: "Questions answered",
-    currentStreak: "Current streak",
-    days: plural({ one: " day", other: " days" }),
-    reset: "Reset progress",
-    resetConfirm: "Reset all saved progress? This can't be undone.",
     howItWorks: "How it works",
     steps: [
       {
@@ -140,7 +129,6 @@ const en = {
       },
       { title: "Compare and learn", text: "Get a score with strengths and gaps, then see the reference answer." },
     ],
-    chapterOverviewLink: "Chapter overview",
   },
   chapter: {
     modulesComplete: "{done} of {total} modules complete",
@@ -148,11 +136,6 @@ const en = {
     questions: "{answered}/{total} questions",
     modules: "Modules",
     about: "About this chapter",
-  },
-  moduleList: {
-    prompts: plural({ one: "{n} prompt", other: "{n} prompts" }),
-    completed: "Completed",
-    notStarted: "Not started",
   },
   module: {
     bookPages: "Book p. {pages}",
@@ -162,7 +145,6 @@ const en = {
     unlock: "Answer the question above to unlock",
     checkpoint: "Checkpoint",
     yourTurn: "Your turn",
-    completeToast: "Module complete. Nice work!",
     completeTitle: "Module complete",
     completeBody: plural({ one: "You answered the only prompt.", other: "You answered all {n} prompts." }),
     completeAvg: "Average score: {score}/5.",

@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, Info, Languages, Menu, X } from "lucide-react";
+import { Check, Home, Info, Languages, Menu, Settings, X } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, LOCALE_NAMES, hasLocale, switchLocalePath } from "@/lib/i18n";
-import { moduleStats, overallStats, streak, useProgress } from "@/lib/progress";
+import { useGame } from "@/lib/game/client";
+import { levelInfo } from "@/lib/game/levels";
+import { localDay } from "@/lib/game/dates";
+import { streakInfo } from "@/lib/game/streak";
+import { moduleStats, overallStats, useProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
 import { BetaBadge, BetaNotice } from "./game/Beta";
+import { GameBoot } from "./game/GameBoot";
 import { Mascot } from "./game/Mascot";
+import { RewardLayer } from "./game/RewardLayer";
+import { levelTitle } from "./game/rewardText";
+import { HeaderStats } from "./game/Stats";
 import { HelpButton } from "./HelpDialog";
 import { useI18n } from "./I18nProvider";
 import { DisclosureChevron, ForwardChevron, ProgressBar, ThemeToggle, cx, iconButton } from "./ui";
@@ -35,6 +43,7 @@ export function Shell({
   children: ReactNode;
 }) {
   const { m } = useI18n();
+  const game = useGame();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -48,6 +57,8 @@ export function Shell({
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[284px_minmax(0,1fr)]">
+      <GameBoot nav={nav} />
+      <RewardLayer />
       <Sidebar nav={nav} open={open} onClose={() => setOpen(false)} />
 
       <div className="flex min-w-0 flex-col">
@@ -77,7 +88,8 @@ export function Shell({
               </span>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <HeaderStats game={game} />
             {actions}
             <HelpButton />
             <LanguageSwitcher />
@@ -153,11 +165,13 @@ function LanguageSwitcher() {
 }
 
 function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onClose: () => void }) {
-  const { m, plural, href, dir } = useI18n();
+  const { m, t, plural, href, dir } = useI18n();
   const progress = useProgress();
+  const game = useGame();
   const pathname = usePathname();
   const overall = overallStats(progress, nav);
-  const days = streak(progress);
+  const days = game ? streakInfo(game.activeDays, localDay()).current : 0;
+  const level = levelInfo(game?.xp ?? 0);
 
   return (
     <>
@@ -192,26 +206,55 @@ function Sidebar({ nav, open, onClose }: { nav: ChapterNav[]; open: boolean; onC
           </button>
         </div>
 
-        <div className="rounded-xl border border-line bg-surface-2 p-3">
-          <div className="mb-2 flex justify-between text-[13px] text-muted">
-            <span>{m.shell.courseProgress}</span>
-            <strong className="font-semibold text-fg tabular-nums">{progress ? `${overall.pct}%` : "–"}</strong>
-          </div>
-          <ProgressBar pct={overall.pct} label={m.shell.courseProgress} />
-          <div className="mt-2.5 flex justify-between text-xs text-subtle">
-            <span>
-              <strong className="font-semibold text-fg">{overall.answered}</strong> {m.shell.answered}
-            </span>
-            <span>
-              <strong className="font-semibold text-fg">{overall.completedModules}</strong> {m.shell.modules}
-            </span>
-            <span>
-              <strong className="font-semibold text-fg">{days}</strong> {plural(m.shell.dayStreak, days)}
-            </span>
-          </div>
+        <div className="rounded-2xl border-2 border-line bg-surface-2 p-3">
+          {game && progress ? (
+            <>
+              <div className="mb-2 flex items-center gap-2.5">
+                <span className="grid size-9 flex-none place-items-center rounded-xl bg-xp font-display font-extrabold text-fg">
+                  {level.level}
+                </span>
+                <span className="min-w-0 leading-tight">
+                  <strong className="block truncate text-[13.5px] font-semibold">{levelTitle(m, level.level)}</strong>
+                  <small className="text-xs text-subtle tabular-nums">{t(m.game.xp, { n: game.xp })}</small>
+                </span>
+              </div>
+              <ProgressBar pct={level.pct} tone="xp" label={t(m.game.xpToNext, { n: level.span - level.into, level: level.level + 1 })} />
+              <div className="mt-2.5 flex justify-between text-xs text-subtle">
+                <span>
+                  <strong className="font-semibold text-fg">{overall.pct}%</strong> {m.shell.courseProgress.toLowerCase()}
+                </span>
+                <span>{plural(m.game.streakDays, days)}</span>
+              </div>
+            </>
+          ) : (
+            <div className="space-y-2.5" aria-hidden>
+              <div className="skeleton h-9 rounded-xl" />
+              <div className="skeleton h-2 rounded-full" />
+              <div className="skeleton h-3 w-2/3 rounded-full" />
+            </div>
+          )}
         </div>
 
-        <nav className="flex flex-col gap-0.5">
+        <nav aria-label={m.shell.mainNav} className="flex flex-col gap-0.5">
+          {[
+            { to: "/", label: m.shell.navHome, Icon: Home },
+            { to: "/settings", label: m.shell.navSettings, Icon: Settings },
+          ].map(({ to, label, Icon }) => (
+            <Link
+              key={to}
+              href={href(to)}
+              aria-current={pathname === href(to) ? "page" : undefined}
+              className={cx(
+                "flex items-center gap-2.5 rounded-xl px-2 py-2 text-[13.5px] font-semibold transition",
+                pathname === href(to) ? "bg-accent-soft text-accent-ink" : "text-muted hover:bg-surface-2 hover:text-fg",
+              )}
+            >
+              <Icon className="size-4" aria-hidden /> {label}
+            </Link>
+          ))}
+        </nav>
+
+        <nav aria-label={m.shell.courseNav} className="flex flex-col gap-0.5">
           {nav.map((chapter) =>
             chapter.active ? (
               <details

@@ -115,17 +115,3 @@ export function overallStats(p: ProgressState | null, nav: ChapterNav[]) {
     nav.flatMap((c) => c.modules),
   );
 }
-
-export function streak(p: ProgressState | null): number {
-  if (!p?.days.length) return 0;
-  const days = new Set(p.days);
-  const cursor = new Date();
-  // A streak survives until the end of the day after the last activity.
-  if (!days.has(cursor.toLocaleDateString("en-CA"))) cursor.setDate(cursor.getDate() - 1);
-  let count = 0;
-  while (days.has(cursor.toLocaleDateString("en-CA"))) {
-    count += 1;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-  return count;
-}

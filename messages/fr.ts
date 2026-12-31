@@ -118,17 +118,6 @@ const fr: Messages = {
       open: "Pas commencé",
       locked: "Verrouillé pour l'instant, mais vous pouvez jeter un œil",
     },
-    continue: "Continuer : {title}",
-    start: "Commencer le chapitre 1",
-    review: "Revoir le chapitre 1",
-    yourProgress: "Votre progression",
-    chapterProgress: "Progression du chapitre 1",
-    modulesCompleted: "Modules terminés",
-    questionsAnswered: "Questions répondues",
-    currentStreak: "Série en cours",
-    days: plural({ one: " jour", other: " jours" }),
-    reset: "Réinitialiser la progression",
-    resetConfirm: "Réinitialiser toute la progression enregistrée ? Cette action est irréversible.",
     howItWorks: "Comment ça marche",
     steps: [
       {
@@ -144,7 +133,6 @@ const fr: Messages = {
         text: "Obtenez une note avec vos points forts et vos lacunes, puis consultez la réponse de référence.",
       },
     ],
-    chapterOverviewLink: "Présentation du chapitre",
   },
   chapter: {
     modulesComplete: "{done} modules terminés sur {total}",
@@ -152,11 +140,6 @@ const fr: Messages = {
     questions: "{answered}/{total} questions",
     modules: "Modules",
     about: "À propos de ce chapitre",
-  },
-  moduleList: {
-    prompts: plural({ one: "{n} question", other: "{n} questions" }),
-    completed: "Terminé",
-    notStarted: "Non commencé",
   },
   module: {
     bookPages: "Livre p. {pages}",
@@ -166,7 +149,6 @@ const fr: Messages = {
     unlock: "Répondez à la question ci-dessus pour déverrouiller",
     checkpoint: "Point de contrôle",
     yourTurn: "À vous",
-    completeToast: "Module terminé. Bravo !",
     completeTitle: "Module terminé",
     completeBody: plural({
       one: "Vous avez répondu à l’unique question.",
