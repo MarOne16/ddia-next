@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Lock, X } from "lucide-react";
+import { BookOpen, Ghost, Lock, X } from "lucide-react";
 import { dispatch } from "@/lib/game/client";
 import { toModuleInfo } from "@/lib/path";
 import { answerKey, moduleStats, useProgress } from "@/lib/progress";
@@ -200,9 +200,16 @@ export function ModuleView({
                 {plural(m.module.completeBody, stats.total)}
                 {stats.avgScore !== null && ` ${t(m.module.completeAvg, { score: stats.avgScore })}`}
               </p>
-              <ButtonLink href={nextHref ?? base} size="lg">
-                {nextHref ? m.module.continueNext : m.module.backToChapter} <ForwardArrow className="size-4" />
-              </ButtonLink>
+              <div className="flex flex-wrap justify-center gap-2">
+                <ButtonLink href={nextHref ?? base} size="lg">
+                  {nextHref ? m.module.continueNext : m.module.backToChapter} <ForwardArrow className="size-4" />
+                </ButtonLink>
+                {module.quizIds.length > 0 && (
+                  <ButtonLink href={`${base}/module/${module.id}/race`} size="lg" variant="ghost">
+                    <Ghost className="size-4" aria-hidden /> {m.module.ghostRace}
+                  </ButtonLink>
+                )}
+              </div>
             </div>
           )}
         </article>
