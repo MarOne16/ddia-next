@@ -3,9 +3,9 @@
 import { chapterStats, useProgress } from "@/lib/progress";
 import type { ChapterNav, ModuleSummary } from "@/lib/types";
 import { useI18n } from "./I18nProvider";
-import { ModuleList } from "./ModuleList";
+import { LearningPath } from "./game/LearningPath";
 import { Shell } from "./Shell";
-import { ProgressBar, Tag } from "./ui";
+import { ProgressBar, Skeleton, Tag } from "./ui";
 
 export function ChapterView({
   nav,
@@ -45,14 +45,18 @@ export function ChapterView({
       </header>
 
       <section className="mb-12">
-        <h2 className="mb-4 text-lg font-semibold">{m.chapter.modules}</h2>
-        <ModuleList modules={chapter.modules} progress={progress} />
+        <h2 className="mb-4 font-display text-xl font-bold">{m.chapter.modules}</h2>
+        {progress ? (
+          <LearningPath nav={nav} progress={progress} chapterId={chapter.id} />
+        ) : (
+          <Skeleton className="h-[420px] rounded-3xl" />
+        )}
       </section>
 
       {chapter.overviewHtml.length > 0 && (
         <section>
-          <h2 className="mb-4 text-lg font-semibold">{m.chapter.about}</h2>
-          <div className="rounded-2xl border border-line bg-surface p-6">
+          <h2 className="mb-4 font-display text-xl font-bold">{m.chapter.about}</h2>
+          <div className="rounded-3xl border-2 border-line bg-surface p-6">
             {chapter.overviewHtml.map((html, i) => (
               <div key={i} className="md md-sm [&+&]:mt-4" dangerouslySetInnerHTML={{ __html: html }} />
             ))}

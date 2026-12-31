@@ -1,128 +1,126 @@
 "use client";
 
 import { MessageSquareText, PenLine, Sparkles } from "lucide-react";
-import { chapterStats, moduleStats, resetProgress, streak, useProgress } from "@/lib/progress";
+import { useGame } from "@/lib/game/client";
+import { nextModule } from "@/lib/path";
+import { useProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
+import { DailyGoalCard, LevelCard, StatCardsSkeleton, StreakCard } from "./game/Stats";
+import { LearningPath } from "./game/LearningPath";
+import { Mascot } from "./game/Mascot";
 import { useI18n } from "./I18nProvider";
-import { ModuleList } from "./ModuleList";
 import { Shell } from "./Shell";
-import { Button, ButtonLink, ForwardArrow, ProgressBar } from "./ui";
+import { ButtonLink, ForwardArrow, Skeleton } from "./ui";
 
 const stepIcons = [MessageSquareText, PenLine, Sparkles];
 
 export function HomeView({ nav, aiConfigured }: { nav: ChapterNav[]; aiConfigured: boolean }) {
-  const { m, t, plural, href } = useI18n();
+  const { m, t, href } = useI18n();
   const progress = useProgress();
-  const chapter = nav.find((c) => c.active)!;
-  const stats = chapterStats(progress, chapter.modules);
-  const next = chapter.modules.find((mod) => !moduleStats(progress, mod).complete);
-  const started = stats.answered > 0;
-  const days = streak(progress);
+  const game = useGame();
+  const ready = progress !== null && game !== null;
+  const next = ready ? nextModule(progress, nav) : null;
+  const started = ready && Object.keys(progress.answers).length > 0;
+  const nextChapter = next ? nav.find((c) => c.id === next.chapterId) : null;
 
-  const onReset = () => {
-    if (window.confirm(m.home.resetConfirm)) resetProgress();
-  };
+  const howItWorks = (
+    <section className="mb-12" aria-labelledby="how-it-works">
+      <h2 id="how-it-works" className="mb-4 font-display text-xl font-bold">
+        {m.home.howItWorks}
+      </h2>
+      <ol className="grid gap-3 md:grid-cols-3">
+        {m.home.steps.map(({ title, text }, i) => {
+          const Icon = stepIcons[i];
+          return (
+            <li key={title} className="flex gap-3 rounded-3xl border-2 border-line bg-surface p-4">
+              <span className="grid size-9 flex-none place-items-center rounded-xl bg-violet-soft text-violet">
+                <Icon className="size-4" aria-hidden />
+              </span>
+              <div>
+                <h3 className="mb-1 text-[14.5px] font-semibold">{title}</h3>
+                <p className="text-[13.5px] text-muted">{text}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
 
   return (
     <Shell nav={nav} aiConfigured={aiConfigured} crumbs={[{ label: m.common.home }]} wide>
-      <section className="pt-2 pb-10">
-        <p className="mb-3 text-xs font-semibold tracking-wider text-accent uppercase">{m.home.kicker}</p>
-        <h1 className="font-display mb-4 text-4xl font-bold tracking-tight text-balance sm:text-[46px] sm:leading-[1.1]">
+      <section className="relative mb-8 overflow-hidden rounded-[2rem] border-2 border-line bg-surface px-5 pt-6 pb-7 sm:px-8 sm:pt-8">
+        <p className="mb-2 text-xs font-bold tracking-wider text-accent uppercase">{m.home.kicker}</p>
+        <h1 className="font-display mb-5 max-w-[22ch] text-3xl font-extrabold tracking-tight text-balance sm:text-[40px] sm:leading-[1.08]">
           {m.home.title}
         </h1>
-        <p className="mb-7 max-w-[60ch] text-[17px] text-muted">{m.home.intro}</p>
-        <div className="flex flex-wrap gap-2.5">
-          {next ? (
-            <ButtonLink href={href(`/chapter/${chapter.id}/module/${next.id}`)} size="lg">
-              <span className="max-w-[60vw] truncate">
-                {started ? t(m.home.continue, { title: next.title }) : m.home.start}
-              </span>
-              <ForwardArrow className="size-4" />
-            </ButtonLink>
+        <div className="flex items-end gap-3 sm:gap-5">
+          <Mascot mood={!ready ? "think" : next ? (started ? "happy" : "cheer") : "proud"} size={92} animate className="max-sm:size-[72px]" />
+          <div className="relative mb-6 rounded-2xl rounded-es-sm border-2 border-line bg-surface-2 px-4 py-2.5 text-[15px] font-medium">
+            {!ready ? (
+              <Skeleton className="h-4 w-48" />
+            ) : !next ? (
+              m.home.greetingDone
+            ) : started ? (
+              m.home.greetingBack
+            ) : (
+              m.home.greetingNew
+            )}
+          </div>
+        </div>
+
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+          {!ready ? (
+            <Skeleton className="h-12 w-full rounded-xl sm:w-64" />
+          ) : next && nextChapter ? (
+            <>
+              <ButtonLink href={href(`/chapter/${next.chapterId}/module/${next.id}`)} size="lg" className="sm:min-w-56">
+                {started ? m.home.continueLearning : m.home.startLearning} <ForwardArrow className="size-5" />
+              </ButtonLink>
+              <p className="min-w-0 text-[13.5px] text-muted">
+                <span className="block text-xs font-semibold text-subtle">
+                  {t(m.home.upNext, { chapter: nextChapter.number, n: next.position })}
+                </span>
+                <span className="line-clamp-1 font-semibold text-fg">{next.title}</span>
+              </p>
+            </>
           ) : (
-            <ButtonLink href={href(`/chapter/${chapter.id}`)} size="lg">
-              {m.home.review} <ForwardArrow className="size-4" />
+            <ButtonLink href={href(`/chapter/${nav[0].id}`)} size="lg" variant="ghost">
+              {m.home.browse}
             </ButtonLink>
           )}
-          <ButtonLink href={href(`/chapter/${chapter.id}`)} variant="ghost" size="lg">
-            {m.home.browse}
-          </ButtonLink>
         </div>
       </section>
 
-      <section aria-label={m.home.yourProgress} className="mb-12 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={m.home.chapterProgress} value={`${stats.pct}%`}>
-          <ProgressBar pct={stats.pct} className="mt-auto" />
-        </Stat>
-        <Stat label={m.home.modulesCompleted} value={stats.completedModules} of={stats.moduleCount} />
-        <Stat label={m.home.questionsAnswered} value={stats.answered} of={stats.total} />
-        <Stat label={m.home.currentStreak} value={days} suffix={plural(m.home.days, days)} />
+      <section aria-label={m.game.level} className="mb-10 grid gap-3 md:grid-cols-3">
+        {game ? (
+          <>
+            <LevelCard game={game} />
+            <StreakCard game={game} />
+            <DailyGoalCard game={game} />
+          </>
+        ) : (
+          <StatCardsSkeleton />
+        )}
       </section>
 
-      <section className="mb-12">
-        <h2 className="mb-4 text-lg font-semibold">{m.home.howItWorks}</h2>
-        <ol className="grid gap-3 md:grid-cols-3">
-          {m.home.steps.map(({ title, text }, i) => {
-            const Icon = stepIcons[i];
-            return (
-              <li key={title} className="flex gap-3 rounded-2xl border border-line bg-surface p-4">
-                <span className="grid size-8 flex-none place-items-center rounded-lg bg-accent-soft text-accent-ink">
-                  <Icon className="size-4" />
-                </span>
-                <div>
-                  <h3 className="mb-1 text-[14.5px] font-semibold">{title}</h3>
-                  <p className="text-[13.5px] text-muted">{text}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
+      {ready && !started && howItWorks}
+
+      <section className="mb-12" aria-labelledby="learning-path">
+        <h2 id="learning-path" className="mb-4 font-display text-xl font-bold">
+          {m.home.path}
+        </h2>
+        {progress ? (
+          <LearningPath nav={nav} progress={progress} />
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-[420px] rounded-3xl" />
+            <Skeleton className="h-16 rounded-3xl" />
+          </div>
+        )}
       </section>
 
-      <section className="mb-12">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <h2 className="text-lg font-semibold">{chapter.title}</h2>
-          <a
-            href={href(`/chapter/${chapter.id}`)}
-            className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover"
-          >
-            {m.home.chapterOverviewLink} <ForwardArrow className="size-3.5" />
-          </a>
-        </div>
-        <ModuleList modules={chapter.modules} progress={progress} />
-      </section>
-
-      <footer className="flex justify-center border-t border-line pt-4">
-        <Button variant="subtle" size="sm" onClick={onReset} className="hover:bg-danger-soft hover:text-danger">
-          {m.home.reset}
-        </Button>
-      </footer>
+      {ready && started && howItWorks}
     </Shell>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  of,
-  suffix,
-  children,
-}: {
-  label: string;
-  value: string | number;
-  of?: number;
-  suffix?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface p-4">
-      <span className="text-[12.5px] text-subtle">{label}</span>
-      <strong className="text-[26px] font-semibold tracking-tight tabular-nums">
-        {value}
-        {of !== undefined && <small className="text-sm font-medium text-subtle">/{of}</small>}
-        {suffix && <small className="text-sm font-medium text-subtle">{suffix}</small>}
-      </strong>
-      {children}
-    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Moon, Sun, type LucideProps } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Moon, Sun, type LucideProps } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { saveTheme } from "@/lib/storage/local";
 import { useI18n } from "./I18nProvider";
@@ -108,25 +108,6 @@ export function ProgressBar({
         style={{ width: `${pct}%` }}
       />
     </div>
-  );
-}
-
-export function ProgressRing({ pct, done, children }: { pct: number; done?: boolean; children?: ReactNode }) {
-  if (done) {
-    return (
-      <span className="grid size-9 flex-none place-items-center rounded-full bg-success text-on-success">
-        <Check className="size-4" strokeWidth={3} />
-      </span>
-    );
-  }
-  return (
-    <span
-      className="relative isolate grid size-9 flex-none place-items-center rounded-full text-[13px] font-semibold text-muted"
-      style={{ background: `conic-gradient(var(--accent) ${pct}%, var(--surface-3) 0)` }}
-    >
-      <span className="absolute inset-[3px] -z-10 rounded-full bg-surface" />
-      {children}
-    </span>
   );
 }
 
