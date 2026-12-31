@@ -7,6 +7,7 @@ import { useProgress } from "@/lib/progress";
 import type { ChapterNav } from "@/lib/types";
 import { DailyGoalCard, LevelCard, StatCardsSkeleton, StreakCard } from "./game/Stats";
 import { LearningPath } from "./game/LearningPath";
+import { QuestsCard } from "./game/Quests";
 import { Mascot } from "./game/Mascot";
 import { useI18n } from "./I18nProvider";
 import { Shell } from "./Shell";
@@ -103,6 +104,8 @@ export function HomeView({ nav, aiConfigured }: { nav: ChapterNav[]; aiConfigure
           <StatCardsSkeleton />
         )}
       </section>
+
+      <div className="mb-10">{game ? <QuestsCard game={game} /> : <Skeleton className="h-[236px] rounded-3xl" />}</div>
 
       {ready && !started && howItWorks}
 
